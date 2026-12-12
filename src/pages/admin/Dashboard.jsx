@@ -35,6 +35,39 @@ export default function Dashboard() {
     const recent = [...orders].sort((a, b) => b.id - a.id).slice(0, 5);
     const lowStock = products.filter((p) => p.stock <= 5);
 
+    const topSelling = useMemo(() => {
+        const byProduct = new Map();
+        for (const o of orders) {
+            if (o.status === 'Cancelled') continue;
+            for (const i of o.items) {
+                const entry = byProduct.get(i.name) || { name: i.name, qty: 0, revenue: 0 };
+                entry.qty += i.qty;
+                entry.revenue += i.price * i.qty;
+                byProduct.set(i.name, entry);
+            }
+        }
+        return [...byProduct.values()].sort((a, b) => b.qty - a.qty || b.revenue - a.revenue).slice(0, 5);
+    }, [orders]);
+
+    const activity = useMemo(() => {
+        const dotFor = { Processing: '#a98a56', Shipped: '#6b7f8e', Delivered: '#4c7a57', Cancelled: '#9b2c2c' };
+        const orderEvents = [...orders].sort((a, b) => b.id - a.id).slice(0, 4).map((o) => ({
+            key: `order-${o.id}`,
+            dot: dotFor[o.status] || '#a98a56',
+            text: `Order #${o.id} — ${o.customer}`,
+            detail: `${o.status} · ${money(o.total)} · ${o.date}`,
+            to: `/admin/orders?q=${o.id}`,
+        }));
+        const stockEvents = lowStock.slice(0, 3).map((p) => ({
+            key: `stock-${p.id}`,
+            dot: p.stock === 0 ? '#b71234' : '#a98a56',
+            text: p.stock === 0 ? `Out of stock — ${p.name}` : `Low stock — ${p.name}`,
+            detail: `${p.stock} remaining`,
+            to: `/admin/products?q=${encodeURIComponent(p.name)}`,
+        }));
+        return [...orderEvents, ...stockEvents].slice(0, 6);
+    }, [orders, lowStock]);
+
     return (
         <>
             <h4 className='mb-3'>Dashboard</h4>
@@ -99,6 +132,48 @@ export default function Dashboard() {
                                     </tbody>
                                 </table>
                             </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div className='row g-3 mt-1'>
+                <div className='col-lg-5'>
+                    <div className='card border-0 shadow-sm h-100'>
+                        <div className='card-body'>
+                            <div className='d-flex justify-content-between align-items-center mb-3'>
+                                <h6 className='card-title mb-0'>Top Selling Products</h6>
+                                <Link to='/admin/products' className='small'>View all</Link>
+                            </div>
+                            {topSelling.length === 0 && <p className='text-secondary mb-0'>No sales yet.</p>}
+                            {topSelling.map((t, i) => (
+                                <div key={t.name} className='activity-item'>
+                                    <span className='lux-serif fs-5' style={{ minWidth: '1.4rem' }}>{i + 1}</span>
+                                    <div className='flex-grow-1'>
+                                        <div className='fw-semibold'>{t.name}</div>
+                                        <small className='text-secondary'>{t.qty} sold</small>
+                                    </div>
+                                    <span className='fw-semibold'>{money(t.revenue)}</span>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+                <div className='col-lg-7'>
+                    <div className='card border-0 shadow-sm h-100'>
+                        <div className='card-body'>
+                            <h6 className='card-title mb-3'>Recent Activity</h6>
+                            {activity.length === 0 && <p className='text-secondary mb-0'>Nothing yet.</p>}
+                            {activity.map((a) => (
+                                <Link key={a.key} to={a.to} className='activity-item text-decoration-none text-body'>
+                                    <span className='activity-dot' style={{ backgroundColor: a.dot }}></span>
+                                    <div className='flex-grow-1'>
+                                        <div className='fw-semibold'>{a.text}</div>
+                                        <small className='text-secondary'>{a.detail}</small>
+                                    </div>
+                                    <i className='bi bi-chevron-right text-secondary'></i>
+                                </Link>
+                            ))}
                         </div>
                     </div>
                 </div>

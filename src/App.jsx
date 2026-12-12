@@ -7,10 +7,12 @@ import Dashboard from './pages/admin/Dashboard';
 import Users from './pages/admin/Users';
 import Products from './pages/admin/Products';
 import Orders from './pages/admin/Orders';
+import Customers from './pages/admin/Customers';
 import Analytics from './pages/admin/Analytics';
 import Settings from './pages/admin/Settings';
 import StorefrontLayout from './pages/customer/StorefrontLayout';
 import Shop from './pages/customer/Shop';
+import ProductDetail from './pages/customer/ProductDetail';
 import Cart from './pages/customer/Cart';
 import Checkout from './pages/customer/Checkout';
 import MyOrders from './pages/customer/MyOrders';
@@ -27,6 +29,7 @@ export default function App() {
             <Route element={<StorefrontLayout />}>
                 <Route index element={<Shop />} />
                 <Route path='shop' element={<Shop />} />
+                <Route path='product/:id' element={<ProductDetail />} />
                 <Route path='cart' element={<Cart />} />
                 <Route path='checkout' element={<Checkout />} />
                 <Route path='my-orders' element={<MyOrders />} />
@@ -37,6 +40,7 @@ export default function App() {
                 <Route path='users' element={<Users />} />
                 <Route path='products' element={<Products />} />
                 <Route path='orders' element={<Orders />} />
+                <Route path='customers' element={<Customers />} />
                 <Route path='analytics' element={<Analytics />} />
                 <Route path='settings' element={<Settings />} />
             </Route>

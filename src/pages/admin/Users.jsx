@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { useStore, downloadCsv } from '../../store';
 import { Modal, ConfirmModal, Pagination, StatusBadge, RoleBadge } from '../../components/ui';
@@ -9,8 +10,11 @@ const emptyForm = { name: '', email: '', role: 'Customer', status: 'Active' };
 
 export default function Users() {
     const { users, addUser, updateUser, deleteUser, can } = useStore();
-    const [search, setSearch] = useState('');
+    const [searchParams] = useSearchParams();
+    const [search, setSearch] = useState(searchParams.get('q') || '');
     const [roleFilter, setRoleFilter] = useState('All');
+    // Arriving from global search / notifications pre-filters the table.
+    useEffect(() => { setSearch(searchParams.get('q') || ''); }, [searchParams]);
     const [sortKey, setSortKey] = useState('joined');
     const [sortDir, setSortDir] = useState(-1);
     const [page, setPage] = useState(1);

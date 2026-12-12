@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { useStore, money } from '../../store';
 import { Modal, ConfirmModal, Stars, ProductImage } from '../../components/ui';
@@ -7,8 +8,11 @@ const emptyForm = { name: '', category: 'Audio', price: '', stock: '', rating: 4
 
 export default function Products() {
     const { products, addProduct, updateProduct, deleteProduct, can } = useStore();
-    const [search, setSearch] = useState('');
+    const [searchParams] = useSearchParams();
+    const [search, setSearch] = useState(searchParams.get('q') || '');
     const [category, setCategory] = useState('All');
+    // Arriving from global search / notifications pre-filters the table.
+    useEffect(() => { setSearch(searchParams.get('q') || ''); }, [searchParams]);
     const [editing, setEditing] = useState(null);
     const [form, setForm] = useState(emptyForm);
     const [formError, setFormError] = useState('');

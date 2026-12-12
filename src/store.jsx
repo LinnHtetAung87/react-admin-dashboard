@@ -33,18 +33,18 @@ const seedUsers = [
 ];
 
 const seedProducts = [
-    { id: 1, name: 'Wireless Noise-Cancelling Headphones', category: 'Audio', price: 59.99, stock: 42, rating: 4.8, visible: true, emoji: '🎧', image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80', description: 'Bluetooth 5.3, 40-hour battery, active noise cancelling.' },
-    { id: 2, name: 'Smart Watch Series 5', category: 'Wearables', price: 129.0, stock: 25, rating: 4.6, visible: true, emoji: '⌚', image: 'https://images.unsplash.com/photo-1579586337278-3befd40fd17a?auto=format&fit=crop&w=900&q=80', description: 'Heart-rate, sleep tracking and AMOLED display.' },
-    { id: 3, name: 'Mechanical Keyboard RGB', category: 'Gaming', price: 74.5, stock: 18, rating: 4.7, visible: true, emoji: '⌨️', image: 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=900&q=80', description: 'Hot-swappable switches with per-key RGB lighting.' },
-    { id: 4, name: 'USB-C 7-in-1 Hub', category: 'Accessories', price: 34.99, stock: 67, rating: 4.5, visible: true, emoji: '🔌', image: 'https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=900&q=80', description: 'HDMI 4K, 2x USB-A, SD/microSD and 100W pass-through charging.' },
-    { id: 5, name: 'Adjustable Laptop Stand', category: 'Accessories', price: 42.0, stock: 0, rating: 4.4, visible: true, emoji: '💻', image: 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=900&q=80', description: 'Aluminium stand with 6 height levels.' },
-    { id: 6, name: 'Portable Bluetooth Speaker', category: 'Audio', price: 39.99, stock: 53, rating: 4.6, visible: true, emoji: '🔊', image: 'https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=900&q=80', description: 'IPX7 waterproof with 24-hour playtime.' },
-    { id: 7, name: 'Smart LED Light Strip 5m', category: 'Home', price: 24.99, stock: 88, rating: 4.3, visible: true, emoji: '💡', image: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=900&q=80', description: 'App and voice control, music sync mode.' },
-    { id: 8, name: 'Wireless Gaming Mouse', category: 'Gaming', price: 49.99, stock: 31, rating: 4.7, visible: true, emoji: '🖱️', image: 'https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?auto=format&fit=crop&w=900&q=80', description: '26K DPI sensor, 90-hour battery, tri-mode connection.' },
-    { id: 9, name: 'Fitness Tracker Band', category: 'Wearables', price: 29.99, stock: 74, rating: 4.2, visible: true, emoji: '🏃', image: 'https://images.unsplash.com/photo-1575311373937-040b8e1fd5b6?auto=format&fit=crop&w=900&q=80', description: 'Step, sleep and SpO2 tracking with 14-day battery.' },
-    { id: 10, name: 'Electric Kettle 1.7L', category: 'Home', price: 27.5, stock: 40, rating: 4.5, visible: false, emoji: '🫖', image: 'https://images.unsplash.com/photo-1594213114663-d94db9b17125?auto=format&fit=crop&w=900&q=80', description: 'Rapid boil with temperature control.' },
-    { id: 11, name: 'True Wireless Earbuds', category: 'Audio', price: 45.0, stock: 59, rating: 4.6, visible: true, emoji: '🎵', image: 'https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=900&q=80', description: 'ENC calls, wireless charging case.' },
-    { id: 12, name: 'Gaming Controller Pro', category: 'Gaming', price: 64.99, stock: 22, rating: 4.8, visible: true, emoji: '🎮', image: 'https://images.unsplash.com/photo-1606144042614-b2417e99c4e3?auto=format&fit=crop&w=900&q=80', description: 'Hall-effect sticks, remappable back buttons.' },
+    { id: 1, name: 'Wireless Noise-Cancelling Headphones', category: 'Audio', price: 59.99, stock: 42, rating: 4.8, visible: true, emoji: '🎧', image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80', description: 'Silence, tailored. Adaptive noise cancelling melts the world away while custom 40mm drivers render every note in warm, detailed sound. Forty hours of battery, plush memory-foam cushions and Bluetooth 5.3 multipoint — crafted for long journeys and longer playlists.' },
+    { id: 2, name: 'Smart Watch Series 5', category: 'Wearables', price: 129.0, stock: 25, rating: 4.6, visible: true, emoji: '⌚', image: 'https://images.unsplash.com/photo-1579586337278-3befd40fd17a?auto=format&fit=crop&w=900&q=80', description: 'Time, beautifully kept. A luminous AMOLED display sits within a polished case that tracks heart rate, sleep and over one hundred workouts with quiet precision. Five atmospheres of water resistance and a week of battery make it an elegant companion, day and night.' },
+    { id: 3, name: 'Mechanical Keyboard RGB', category: 'Gaming', price: 74.5, stock: 18, rating: 4.7, visible: true, emoji: '⌨️', image: 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=900&q=80', description: 'A keyboard with presence. Hot-swappable mechanical switches deliver a deep, satisfying keystroke, framed by an aluminium body and per-key RGB that glows like candlelight. Connect by cable, Bluetooth or 2.4GHz — and make every desk feel like a studio.' },
+    { id: 4, name: 'USB-C 7-in-1 Hub', category: 'Accessories', price: 34.99, stock: 67, rating: 4.5, visible: true, emoji: '🔌', image: 'https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=900&q=80', description: 'One cable, every connection. This precision-milled hub adds 4K HDMI, two USB-A ports, SD and microSD readers and 100W pass-through charging to any USB-C laptop. Slim enough for a jacket pocket, finished to sit proudly beside your finest devices.' },
+    { id: 5, name: 'Adjustable Laptop Stand', category: 'Accessories', price: 42.0, stock: 0, rating: 4.4, visible: true, emoji: '💻', image: 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=900&q=80', description: 'Posture, perfected. Six angles of elevation raise your screen to eye level, easing neck and shoulders through the longest working day. Cut from a single sheet of aluminium with silicone pads that grip without marking — folds flat for travel.' },
+    { id: 6, name: 'Portable Bluetooth Speaker', category: 'Audio', price: 39.99, stock: 53, rating: 4.6, visible: true, emoji: '🔊', image: 'https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=900&q=80', description: 'Room-filling sound, pocket-sized. Dual drivers and a passive bass radiator produce a surprisingly rich, warm tone, while IPX7 waterproofing shrugs off poolside splashes. Twenty-four hours of playtime, wrapped in a soft-touch fabric finish.' },
+    { id: 7, name: 'Smart LED Light Strip 5m', category: 'Home', price: 24.99, stock: 88, rating: 4.3, visible: true, emoji: '💡', image: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=900&q=80', description: 'Light as atmosphere. Five metres of addressable LEDs wash your room in sixteen million colours, from a candlelit amber to a gallery white. Control by app or voice, sync to music, and set scenes that turn evenings into occasions.' },
+    { id: 8, name: 'Wireless Gaming Mouse', category: 'Gaming', price: 49.99, stock: 31, rating: 4.7, visible: true, emoji: '🖱️', image: 'https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?auto=format&fit=crop&w=900&q=80', description: 'Precision in the palm. A 26,000 DPI optical sensor tracks every flick with flawless accuracy, in a feather-light shell sculpted for hours of play. Tri-mode connection and ninety hours of battery keep you untethered and unbeaten.' },
+    { id: 9, name: 'Fitness Tracker Band', category: 'Wearables', price: 29.99, stock: 74, rating: 4.2, visible: true, emoji: '🏃', image: 'https://images.unsplash.com/photo-1575311373937-040b8e1fd5b6?auto=format&fit=crop&w=900&q=80', description: 'Wellness, worn lightly. Steps, sleep, heart rate and blood oxygen are measured around the clock and distilled into gentle, useful insight. Fourteen days between charges, in a band so slim you will forget it is there.' },
+    { id: 10, name: 'Electric Kettle 1.7L', category: 'Home', price: 27.5, stock: 40, rating: 4.5, visible: false, emoji: '🫖', image: 'https://images.unsplash.com/photo-1594213114663-d94db9b17125?auto=format&fit=crop&w=900&q=80', description: 'The ritual of tea, refined. A 1.7-litre rapid-boil element with precise temperature control from 40 to 100 degrees — perfect for delicate green teas and bold coffee alike. Brushed steel, a counterbalanced handle, and a quiet, confident pour.' },
+    { id: 11, name: 'True Wireless Earbuds', category: 'Audio', price: 45.0, stock: 59, rating: 4.6, visible: true, emoji: '🎵', image: 'https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=900&q=80', description: 'Music, set free. Feather-light buds with environmental noise cancellation for crystal-clear calls and a sound signature tuned for warmth and detail. Wireless charging, thirty hours with the case, and a fit that disappears.' },
+    { id: 12, name: 'Gaming Controller Pro', category: 'Gaming', price: 64.99, stock: 22, rating: 4.8, visible: true, emoji: '🎮', image: 'https://images.unsplash.com/photo-1606144042614-b2417e99c4e3?auto=format&fit=crop&w=900&q=80', description: 'Control, elevated. Hall-effect sticks that never drift, remappable back buttons and trigger stops for competitive play — all in a soft-touch shell that feels bespoke. Pairs in seconds with PC, console and mobile.' },
 ];
 
 const seedOrders = [
@@ -67,6 +67,8 @@ const seedSettings = {
     announcement: 'Complimentary delivery on orders over £50',
     maintenance: false,
     theme: 'light',
+    deliveryFee: 4.99,
+    freeDeliveryThreshold: 50,
 };
 
 function load(key, fallback) {
@@ -78,21 +80,36 @@ function load(key, fallback) {
     }
 }
 
-// Migration: returning visitors have pre-photo seed data in localStorage.
-// Merge the seed photo into any stored product that has no image yet (matched
-// by id), preserving their prices, stock, orders, users, settings and cart.
+// Migration: returning visitors have older seed data in localStorage.
+// Merge the seed photo and the rich seed description into stored products
+// that are missing them (matched by id), preserving prices, stock,
+// visibility, admin-edited descriptions, orders, users, settings and cart.
 function loadProducts() {
     const stored = load('rad_products', null);
     if (!Array.isArray(stored)) return seedProducts;
-    const seedImageById = new Map(seedProducts.map((p) => [p.id, p.image]));
-    return stored.map((p) => (p.image ? p : { ...p, image: seedImageById.get(p.id) || '' }));
+    const seedById = new Map(seedProducts.map((p) => [p.id, p]));
+    return stored.map((p) => {
+        const seed = seedById.get(p.id);
+        if (!seed) return p;
+        return {
+            ...p,
+            image: p.image || seed.image || '',
+            description: p.description && p.description.trim() ? p.description : seed.description,
+        };
+    });
+}
+
+// Migration: older stored settings predate delivery options — fill defaults.
+function loadSettings() {
+    const stored = load('rad_settings', null);
+    return stored && typeof stored === 'object' ? { ...seedSettings, ...stored } : seedSettings;
 }
 
 export function StoreProvider({ children }) {
     const [users, setUsers] = useState(() => load('rad_users', seedUsers));
     const [products, setProducts] = useState(loadProducts);
     const [orders, setOrders] = useState(() => load('rad_orders', seedOrders));
-    const [settings, setSettings] = useState(() => load('rad_settings', seedSettings));
+    const [settings, setSettings] = useState(loadSettings);
     const [cart, setCart] = useState(() => load('rad_cart', []));
     const [session, setSession] = useState(() => load('rad_session', null));
     const [myOrderIds, setMyOrderIds] = useState(() => load('rad_my_orders', []));
@@ -198,6 +215,13 @@ export function StoreProvider({ children }) {
 }
 
 export const money = (n) => `£${Number(n).toFixed(2)}`;
+
+// Delivery pricing comes from admin Settings → Storefront Control.
+export const deliveryFeeFor = (subtotal, settings) => {
+    const fee = Number(settings?.deliveryFee ?? 4.99);
+    const threshold = Number(settings?.freeDeliveryThreshold ?? 50);
+    return subtotal === 0 || subtotal >= threshold ? 0 : fee;
+};
 
 export function downloadCsv(filename, rows) {
     const escape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;

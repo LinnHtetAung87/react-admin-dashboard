@@ -12,6 +12,8 @@ export default function Settings() {
         storeName: settings.storeName,
         announcement: settings.announcement,
         maintenance: settings.maintenance,
+        deliveryFee: settings.deliveryFee ?? 4.99,
+        freeDeliveryThreshold: settings.freeDeliveryThreshold ?? 50,
     });
 
     const saveProfile = (e) => {
@@ -22,7 +24,11 @@ export default function Settings() {
 
     const saveSite = (e) => {
         e.preventDefault();
-        updateSettings(site);
+        updateSettings({
+            ...site,
+            deliveryFee: Math.max(0, Number(site.deliveryFee) || 0),
+            freeDeliveryThreshold: Math.max(0, Number(site.freeDeliveryThreshold) || 0),
+        });
         toast.success('Storefront settings saved — live on the customer site now.');
     };
 
@@ -87,6 +93,24 @@ export default function Settings() {
                                         <input className='form-control' value={site.announcement}
                                             onChange={(e) => setSite({ ...site, announcement: e.target.value })}
                                             placeholder='Leave empty to hide the banner' />
+                                    </div>
+                                    <div className='row g-2 mb-3'>
+                                        <div className='col-6'>
+                                            <label className='form-label'>Delivery fee (£)</label>
+                                            <input type='number' min='0' step='0.01' className='form-control'
+                                                value={site.deliveryFee}
+                                                onChange={(e) => setSite({ ...site, deliveryFee: e.target.value })} />
+                                        </div>
+                                        <div className='col-6'>
+                                            <label className='form-label'>Free delivery over (£)</label>
+                                            <input type='number' min='0' step='0.01' className='form-control'
+                                                value={site.freeDeliveryThreshold}
+                                                onChange={(e) => setSite({ ...site, freeDeliveryThreshold: e.target.value })} />
+                                        </div>
+                                        <small className='text-secondary'>
+                                            Applied instantly in the customer bag and checkout.
+                                            Keep the announcement banner in step with the threshold.
+                                        </small>
                                     </div>
                                     <div className='form-check form-switch mb-3'>
                                         <input

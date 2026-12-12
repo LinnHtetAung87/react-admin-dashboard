@@ -1,10 +1,41 @@
-import React from 'react';
-import { Link, NavLink, Outlet } from 'react-router-dom';
-import { useStore } from '../../store';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { useStore, money } from '../../store';
 
 export default function StorefrontLayout() {
-    const { settings, cart, toggleTheme, session } = useStore();
+    const { settings, cart, toggleTheme, session, products } = useStore();
+    const navigate = useNavigate();
+    const [menuOpen, setMenuOpen] = useState(false);
     const cartCount = cart.reduce((s, i) => s + i.qty, 0);
+    const threshold = Number(settings.freeDeliveryThreshold ?? 50);
+
+    const categories = useMemo(
+        () => [...new Set(products.filter((p) => p.visible).map((p) => p.category))],
+        [products]
+    );
+
+    useEffect(() => {
+        document.body.style.overflow = menuOpen ? 'hidden' : '';
+        const onKey = (e) => { if (e.key === 'Escape') setMenuOpen(false); };
+        if (menuOpen) window.addEventListener('keydown', onKey);
+        return () => {
+            document.body.style.overflow = '';
+            window.removeEventListener('keydown', onKey);
+        };
+    }, [menuOpen]);
+
+    const go = (to) => {
+        setMenuOpen(false);
+        navigate(to);
+    };
+
+    const menuItems = [
+        { label: 'Shop All', to: '/shop' },
+        ...categories.map((c) => ({ label: c, to: `/shop?category=${encodeURIComponent(c)}` })),
+        { label: 'My Orders', to: '/my-orders' },
+        { label: 'Shopping Bag', to: '/cart', count: cartCount },
+        { label: session ? 'Admin Atelier' : 'Admin Login', to: session ? '/admin' : '/login' },
+    ];
 
     return (
         <div className='d-flex flex-column min-vh-100'>
@@ -12,10 +43,18 @@ export default function StorefrontLayout() {
                 <div className='announcement-bar'>{settings.announcement}</div>
             )}
             <nav className='navbar navbar-expand lux-header px-3 px-md-5 sticky-top'>
+                <button
+                    className='lux-hamburger'
+                    onClick={() => setMenuOpen(true)}
+                    aria-label='Open menu'
+                    aria-expanded={menuOpen}
+                >
+                    <i className='bi bi-list'></i>
+                </button>
                 <Link to='/' className='navbar-brand lux-brand'>{settings.storeName}</Link>
                 <div className='navbar-nav ms-auto align-items-center'>
-                    <NavLink to='/shop' className='nav-link d-none d-sm-block'>Collection</NavLink>
-                    <NavLink to='/my-orders' className='nav-link d-none d-sm-block'>My Orders</NavLink>
+                    <NavLink to='/shop' className='nav-link d-none d-md-block'>Collection</NavLink>
+                    <NavLink to='/my-orders' className='nav-link d-none d-md-block'>My Orders</NavLink>
                     <button className='btn btn-link nav-link' onClick={toggleTheme} aria-label='Toggle theme'>
                         <i className={`bi ${settings.theme === 'dark' ? 'bi-sun' : 'bi-moon'}`}></i>
                     </button>
@@ -23,11 +62,38 @@ export default function StorefrontLayout() {
                         <i className='bi bi-bag fs-5'></i>
                         {cartCount > 0 && <span className='lux-cart-badge'>{cartCount}</span>}
                     </Link>
-                    <Link to={session ? '/admin' : '/login'} className='btn btn-outline-primary btn-sm ms-3'>
+                    <Link to={session ? '/admin' : '/login'} className='btn btn-outline-primary btn-sm ms-3 d-none d-sm-inline-block'>
                         {session ? 'Admin' : 'Admin Login'}
                     </Link>
                 </div>
             </nav>
+
+            {/* Cartier-style full-screen menu */}
+            <div className={`lux-menu-overlay ${menuOpen ? 'open' : ''}`} role='dialog' aria-modal='true' aria-hidden={!menuOpen}>
+                <div className='lux-menu-head'>
+                    <button className='lux-menu-close' onClick={() => setMenuOpen(false)} aria-label='Close menu'>
+                        <i className='bi bi-x-lg'></i>
+                    </button>
+                    <span className='lux-script-brand'>{settings.storeName}</span>
+                </div>
+                <nav className='lux-menu-nav' aria-label='Main menu'>
+                    {menuItems.map((item) => (
+                        <button
+                            key={item.label}
+                            className='lux-menu-item'
+                            onClick={() => go(item.to)}
+                            tabIndex={menuOpen ? 0 : -1}
+                        >
+                            <span>
+                                {item.label}
+                                {item.count > 0 && <span className='menu-count'>{item.count}</span>}
+                            </span>
+                            <i className='bi bi-chevron-right'></i>
+                        </button>
+                    ))}
+                </nav>
+                <div className='lux-red-bar'></div>
+            </div>
 
             <main className='flex-grow-1'>
                 {settings.maintenance ? (
@@ -48,6 +114,7 @@ export default function StorefrontLayout() {
             </main>
 
             <footer className='lux-footer'>
+                <div className='lux-red-bar'></div>
                 <div className='container py-5'>
                     <div className='row g-4'>
                         <div className='col-md-5'>
@@ -68,7 +135,7 @@ export default function StorefrontLayout() {
                         <div className='col-6 col-md-2'>
                             <h6>Services</h6>
                             <ul className='list-unstyled mb-0'>
-                                <li className='mb-2'>Complimentary delivery over £50</li>
+                                <li className='mb-2'>Complimentary delivery over {money(threshold)}</li>
                                 <li className='mb-2'>30-day returns</li>
                                 <li>Two-year warranty</li>
                             </ul>

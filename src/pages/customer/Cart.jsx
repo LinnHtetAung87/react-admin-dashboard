@@ -1,18 +1,17 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import { useStore, money } from '../../store';
+import { useStore, money, deliveryFeeFor } from '../../store';
 import { ProductImage } from '../../components/ui';
 
-export const deliveryFee = (subtotal) => (subtotal === 0 || subtotal >= 50 ? 0 : 4.99);
-
 export default function Cart() {
-    const { cart, products, setCartQty, removeFromCart } = useStore();
+    const { cart, products, setCartQty, removeFromCart, settings } = useStore();
     const lines = cart
         .map((i) => ({ ...i, product: products.find((p) => p.id === i.productId) }))
         .filter((i) => i.product);
     const subtotal = lines.reduce((s, i) => s + i.product.price * i.qty, 0);
-    const fee = deliveryFee(subtotal);
+    const fee = deliveryFeeFor(subtotal, settings);
+    const threshold = Number(settings.freeDeliveryThreshold ?? 50);
 
     if (lines.length === 0) {
         return (
@@ -70,7 +69,7 @@ export default function Cart() {
                             </div>
                             {fee > 0 && (
                                 <small className='text-secondary d-block mb-1'>
-                                    Add {money(50 - subtotal)} more for free delivery.
+                                    Add {money(threshold - subtotal)} more for free delivery.
                                 </small>
                             )}
                             <hr />

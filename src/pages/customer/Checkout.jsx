@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import { useStore, money } from '../../store';
-import { deliveryFee } from './Cart';
+import { useStore, money, deliveryFeeFor } from '../../store';
 
 export default function Checkout() {
-    const { cart, products, placeOrder } = useStore();
+    const { cart, products, placeOrder, settings } = useStore();
     const navigate = useNavigate();
     const [form, setForm] = useState({ name: '', email: '', address: '', card: '', expiry: '', cvc: '' });
     const [errors, setErrors] = useState({});
@@ -15,7 +14,7 @@ export default function Checkout() {
         .map((i) => ({ ...i, product: products.find((p) => p.id === i.productId) }))
         .filter((i) => i.product);
     const subtotal = lines.reduce((s, i) => s + i.product.price * i.qty, 0);
-    const fee = deliveryFee(subtotal);
+    const fee = deliveryFeeFor(subtotal, settings);
     const total = subtotal + fee;
 
     if (placed) {
