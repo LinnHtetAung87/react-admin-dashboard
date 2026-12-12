@@ -30,11 +30,12 @@ export default function Login() {
 
     return (
         <div className='login-page d-flex align-items-center justify-content-center p-3'>
-            <div className='card shadow border-0 login-card w-100'>
-                <div className='card-body p-4'>
+            <div className='login-card w-100'>
+                <div className='p-4 p-md-5'>
                     <div className='text-center mb-4'>
-                        <i className='bi bi-code-slash fs-1 text-primary'></i>
-                        <h4 className='mt-2 mb-1'>{settings.storeName}</h4>
+                        <div className='lux-eyebrow mb-3'>Atelier</div>
+                        <h4 className='login-brand mb-2'>{settings.storeName}</h4>
+                        <hr className='lux-rule' />
                         <p className='text-secondary mb-0'>Admin sign in</p>
                     </div>
                     {error && <div className='alert alert-danger py-2'>{error}</div>}
@@ -55,7 +56,7 @@ export default function Login() {
                                 placeholder='••••••••'
                             />
                         </div>
-                        <button type='submit' className='btn btn-primary w-100'>Sign In</button>
+                        <button type='submit' className='btn btn-primary w-100 btn-lg'>Sign In</button>
                     </form>
                     <hr />
                     <p className='text-secondary small mb-2'>Demo accounts (click to fill):</p>

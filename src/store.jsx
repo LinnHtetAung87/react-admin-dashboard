@@ -33,18 +33,18 @@ const seedUsers = [
 ];
 
 const seedProducts = [
-    { id: 1, name: 'Wireless Noise-Cancelling Headphones', category: 'Audio', price: 59.99, stock: 42, rating: 4.8, visible: true, emoji: '🎧', description: 'Bluetooth 5.3, 40-hour battery, active noise cancelling.' },
-    { id: 2, name: 'Smart Watch Series 5', category: 'Wearables', price: 129.0, stock: 25, rating: 4.6, visible: true, emoji: '⌚', description: 'Heart-rate, sleep tracking and AMOLED display.' },
-    { id: 3, name: 'Mechanical Keyboard RGB', category: 'Gaming', price: 74.5, stock: 18, rating: 4.7, visible: true, emoji: '⌨️', description: 'Hot-swappable switches with per-key RGB lighting.' },
-    { id: 4, name: 'USB-C 7-in-1 Hub', category: 'Accessories', price: 34.99, stock: 67, rating: 4.5, visible: true, emoji: '🔌', description: 'HDMI 4K, 2x USB-A, SD/microSD and 100W pass-through charging.' },
-    { id: 5, name: 'Adjustable Laptop Stand', category: 'Accessories', price: 42.0, stock: 0, rating: 4.4, visible: true, emoji: '💻', description: 'Aluminium stand with 6 height levels.' },
-    { id: 6, name: 'Portable Bluetooth Speaker', category: 'Audio', price: 39.99, stock: 53, rating: 4.6, visible: true, emoji: '🔊', description: 'IPX7 waterproof with 24-hour playtime.' },
-    { id: 7, name: 'Smart LED Light Strip 5m', category: 'Home', price: 24.99, stock: 88, rating: 4.3, visible: true, emoji: '💡', description: 'App and voice control, music sync mode.' },
-    { id: 8, name: 'Wireless Gaming Mouse', category: 'Gaming', price: 49.99, stock: 31, rating: 4.7, visible: true, emoji: '🖱️', description: '26K DPI sensor, 90-hour battery, tri-mode connection.' },
-    { id: 9, name: 'Fitness Tracker Band', category: 'Wearables', price: 29.99, stock: 74, rating: 4.2, visible: true, emoji: '🏃', description: 'Step, sleep and SpO2 tracking with 14-day battery.' },
-    { id: 10, name: 'Electric Kettle 1.7L', category: 'Home', price: 27.5, stock: 40, rating: 4.5, visible: false, emoji: '🫖', description: 'Rapid boil with temperature control.' },
-    { id: 11, name: 'True Wireless Earbuds', category: 'Audio', price: 45.0, stock: 59, rating: 4.6, visible: true, emoji: '🎵', description: 'ENC calls, wireless charging case.' },
-    { id: 12, name: 'Gaming Controller Pro', category: 'Gaming', price: 64.99, stock: 22, rating: 4.8, visible: true, emoji: '🎮', description: 'Hall-effect sticks, remappable back buttons.' },
+    { id: 1, name: 'Wireless Noise-Cancelling Headphones', category: 'Audio', price: 59.99, stock: 42, rating: 4.8, visible: true, emoji: '🎧', image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80', description: 'Bluetooth 5.3, 40-hour battery, active noise cancelling.' },
+    { id: 2, name: 'Smart Watch Series 5', category: 'Wearables', price: 129.0, stock: 25, rating: 4.6, visible: true, emoji: '⌚', image: 'https://images.unsplash.com/photo-1579586337278-3befd40fd17a?auto=format&fit=crop&w=900&q=80', description: 'Heart-rate, sleep tracking and AMOLED display.' },
+    { id: 3, name: 'Mechanical Keyboard RGB', category: 'Gaming', price: 74.5, stock: 18, rating: 4.7, visible: true, emoji: '⌨️', image: 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=900&q=80', description: 'Hot-swappable switches with per-key RGB lighting.' },
+    { id: 4, name: 'USB-C 7-in-1 Hub', category: 'Accessories', price: 34.99, stock: 67, rating: 4.5, visible: true, emoji: '🔌', image: 'https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=900&q=80', description: 'HDMI 4K, 2x USB-A, SD/microSD and 100W pass-through charging.' },
+    { id: 5, name: 'Adjustable Laptop Stand', category: 'Accessories', price: 42.0, stock: 0, rating: 4.4, visible: true, emoji: '💻', image: 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=900&q=80', description: 'Aluminium stand with 6 height levels.' },
+    { id: 6, name: 'Portable Bluetooth Speaker', category: 'Audio', price: 39.99, stock: 53, rating: 4.6, visible: true, emoji: '🔊', image: 'https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=900&q=80', description: 'IPX7 waterproof with 24-hour playtime.' },
+    { id: 7, name: 'Smart LED Light Strip 5m', category: 'Home', price: 24.99, stock: 88, rating: 4.3, visible: true, emoji: '💡', image: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=900&q=80', description: 'App and voice control, music sync mode.' },
+    { id: 8, name: 'Wireless Gaming Mouse', category: 'Gaming', price: 49.99, stock: 31, rating: 4.7, visible: true, emoji: '🖱️', image: 'https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?auto=format&fit=crop&w=900&q=80', description: '26K DPI sensor, 90-hour battery, tri-mode connection.' },
+    { id: 9, name: 'Fitness Tracker Band', category: 'Wearables', price: 29.99, stock: 74, rating: 4.2, visible: true, emoji: '🏃', image: 'https://images.unsplash.com/photo-1575311373937-040b8e1fd5b6?auto=format&fit=crop&w=900&q=80', description: 'Step, sleep and SpO2 tracking with 14-day battery.' },
+    { id: 10, name: 'Electric Kettle 1.7L', category: 'Home', price: 27.5, stock: 40, rating: 4.5, visible: false, emoji: '🫖', image: 'https://images.unsplash.com/photo-1594213114663-d94db9b17125?auto=format&fit=crop&w=900&q=80', description: 'Rapid boil with temperature control.' },
+    { id: 11, name: 'True Wireless Earbuds', category: 'Audio', price: 45.0, stock: 59, rating: 4.6, visible: true, emoji: '🎵', image: 'https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=900&q=80', description: 'ENC calls, wireless charging case.' },
+    { id: 12, name: 'Gaming Controller Pro', category: 'Gaming', price: 64.99, stock: 22, rating: 4.8, visible: true, emoji: '🎮', image: 'https://images.unsplash.com/photo-1606144042614-b2417e99c4e3?auto=format&fit=crop&w=900&q=80', description: 'Hall-effect sticks, remappable back buttons.' },
 ];
 
 const seedOrders = [
@@ -64,7 +64,7 @@ const seedOrders = [
 
 const seedSettings = {
     storeName: 'Linn Tech Store',
-    announcement: '🎄 Christmas Sale — free delivery on orders over £50!',
+    announcement: 'Complimentary delivery on orders over £50',
     maintenance: false,
     theme: 'light',
 };
@@ -78,9 +78,19 @@ function load(key, fallback) {
     }
 }
 
+// Migration: returning visitors have pre-photo seed data in localStorage.
+// Merge the seed photo into any stored product that has no image yet (matched
+// by id), preserving their prices, stock, orders, users, settings and cart.
+function loadProducts() {
+    const stored = load('rad_products', null);
+    if (!Array.isArray(stored)) return seedProducts;
+    const seedImageById = new Map(seedProducts.map((p) => [p.id, p.image]));
+    return stored.map((p) => (p.image ? p : { ...p, image: seedImageById.get(p.id) || '' }));
+}
+
 export function StoreProvider({ children }) {
     const [users, setUsers] = useState(() => load('rad_users', seedUsers));
-    const [products, setProducts] = useState(() => load('rad_products', seedProducts));
+    const [products, setProducts] = useState(loadProducts);
     const [orders, setOrders] = useState(() => load('rad_orders', seedOrders));
     const [settings, setSettings] = useState(() => load('rad_settings', seedSettings));
     const [cart, setCart] = useState(() => load('rad_cart', []));

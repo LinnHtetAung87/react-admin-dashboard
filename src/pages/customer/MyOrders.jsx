@@ -9,11 +9,13 @@ export default function MyOrders() {
 
     return (
         <div className='container py-4'>
-            <h3 className='mb-3'>My Orders</h3>
+            <div className='lux-eyebrow mb-2'>Client Care</div>
+            <h3 className='lux-page-title mb-4'>My Orders</h3>
             {mine.length === 0 ? (
                 <div className='text-center py-5'>
-                    <i className='bi bi-bag display-1 text-secondary'></i>
-                    <h4 className='mt-4'>No orders yet</h4>
+                    <div className='lux-eyebrow mb-3'>My Orders</div>
+                    <h4 className='lux-heading display-6 mt-2'>No orders yet</h4>
+                    <hr className='lux-rule' />
                     <p className='text-secondary'>Orders you place from this browser will appear here.</p>
                     <Link to='/shop' className='btn btn-primary'>Start Shopping</Link>
                 </div>
@@ -21,10 +23,9 @@ export default function MyOrders() {
                 <div className='row g-3'>
                     {mine.map((o) => (
                         <div className='col-md-6 col-lg-4' key={o.id}>
-                            <div className='card border-0 shadow-sm h-100'>
-                                <div className='card-body'>
+                            <div className='lux-panel h-100'>
                                     <div className='d-flex justify-content-between align-items-start mb-2'>
-                                        <strong>Order #{o.id}</strong>
+                                        <span className='lux-serif fs-5'>Order #{o.id}</span>
                                         <StatusBadge status={o.status} />
                                     </div>
                                     <small className='text-secondary d-block mb-2'>{o.date} · {o.customer}</small>
@@ -37,10 +38,9 @@ export default function MyOrders() {
                                         ))}
                                     </ul>
                                     <hr />
-                                    <div className='d-flex justify-content-between fw-bold'>
+                                    <div className='d-flex justify-content-between align-items-center lux-total'>
                                         <span>Total</span><span>{money(o.total)}</span>
                                     </div>
-                                </div>
                             </div>
                         </div>
                     ))}

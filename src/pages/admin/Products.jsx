@@ -1,9 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { toast } from 'react-toastify';
 import { useStore, money } from '../../store';
-import { Modal, ConfirmModal, Stars } from '../../components/ui';
+import { Modal, ConfirmModal, Stars, ProductImage } from '../../components/ui';
 
-const emptyForm = { name: '', category: 'Audio', price: '', stock: '', rating: 4.5, emoji: '📦', description: '', visible: true };
+const emptyForm = { name: '', category: 'Audio', price: '', stock: '', rating: 4.5, emoji: '📦', image: '', description: '', visible: true };
 
 export default function Products() {
     const { products, addProduct, updateProduct, deleteProduct, can } = useStore();
@@ -23,7 +23,7 @@ export default function Products() {
     );
 
     const openForm = (product) => {
-        setForm(product ? { ...product } : emptyForm);
+        setForm(product ? { image: '', ...product } : emptyForm);
         setFormError('');
         setEditing(product || 'new');
     };
@@ -87,7 +87,7 @@ export default function Products() {
                             <tbody>
                                 {filtered.map((p) => (
                                     <tr key={p.id}>
-                                        <td><span className='fs-5 me-2'>{p.emoji}</span>{p.name}</td>
+                                        <td><span className='d-inline-flex align-items-center gap-2'><ProductImage product={p} className='admin-thumb' emojiClassName='admin-thumb-emoji' />{p.name}</span></td>
                                         <td><span className='badge bg-secondary'>{p.category}</span></td>
                                         <td>{money(p.price)}</td>
                                         <td>
@@ -168,6 +168,16 @@ export default function Products() {
                                 <input type='number' min='0' className='form-control' value={form.stock}
                                     onChange={(e) => setForm({ ...form, stock: e.target.value })} required />
                             </div>
+                        </div>
+                        <div className='mb-3'>
+                            <label className='form-label'>Image URL</label>
+                            <input className='form-control' value={form.image || ''} placeholder='https://images.unsplash.com/…'
+                                onChange={(e) => setForm({ ...form, image: e.target.value })} />
+                            {form.image
+                                ? <img src={form.image} alt='Product preview' className='image-preview mt-2'
+                                    onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                                    onLoad={(e) => { e.currentTarget.style.display = 'block'; }} />
+                                : <small className='text-secondary'>Leave blank to use the emoji placeholder.</small>}
                         </div>
                         <div className='mb-3'>
                             <label className='form-label'>Description</label>

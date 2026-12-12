@@ -21,8 +21,9 @@ export default function Checkout() {
     if (placed) {
         return (
             <div className='container py-5 text-center'>
-                <i className='bi bi-check-circle display-1 text-success'></i>
-                <h3 className='mt-4'>Order placed — thank you, {placed.customer}!</h3>
+                <div className='lux-eyebrow mb-3'>Merci</div>
+                <h3 className='lux-heading display-6 mt-2'>Order placed — thank you, {placed.customer}!</h3>
+                <hr className='lux-rule' />
                 <p className='text-secondary'>
                     Order <strong>#{placed.id}</strong> · Total <strong>{money(placed.total)}</strong> ·
                     Status: <span className='badge bg-warning text-dark'>Processing</span>
@@ -39,8 +40,9 @@ export default function Checkout() {
     if (lines.length === 0) {
         return (
             <div className='container py-5 text-center'>
-                <i className='bi bi-cart-x display-1 text-secondary'></i>
-                <h3 className='mt-4'>Nothing to check out</h3>
+                <div className='lux-eyebrow mb-3'>Checkout</div>
+                <h3 className='lux-heading display-6 mt-2'>Nothing to check out</h3>
+                <hr className='lux-rule' />
                 <Link to='/shop' className='btn btn-primary mt-2'>Go to Shop</Link>
             </div>
         );
@@ -89,17 +91,17 @@ export default function Checkout() {
 
     return (
         <div className='container py-4'>
-            <h3 className='mb-3'>Checkout</h3>
+            <div className='lux-eyebrow mb-2'>Secure Checkout</div>
+            <h3 className='lux-page-title mb-4'>Checkout</h3>
             <div className='row g-3'>
                 <div className='col-lg-7'>
-                    <div className='card border-0 shadow-sm'>
-                        <div className='card-body'>
+                    <div className='lux-panel'>
                             <form onSubmit={submit} noValidate>
-                                <h6 className='mb-3'>Your Details</h6>
+                                <h6 className='lux-summary-title'>Your Details</h6>
                                 {field('name', 'Full name', { placeholder: 'Linn Htet Aung' })}
                                 {field('email', 'Email', { type: 'email', placeholder: 'you@example.com' })}
                                 {field('address', 'Delivery address', { placeholder: '1 High Street, London' })}
-                                <h6 className='mb-3 mt-4'>Payment <span className='badge bg-secondary'>Demo — no real charge</span></h6>
+                                <h6 className='lux-summary-title mt-4'>Payment <span className='badge bg-secondary'>Demo — no real charge</span></h6>
                                 {field('card', 'Card number', { placeholder: '4242 4242 4242 4242', inputMode: 'numeric' })}
                                 <div className='row'>
                                     <div className='col-6'>{field('expiry', 'Expiry (MM/YY)', { placeholder: '12/28' })}</div>
@@ -109,16 +111,14 @@ export default function Checkout() {
                                     <i className='bi bi-lock me-1'></i>Pay {money(total)}
                                 </button>
                             </form>
-                        </div>
                     </div>
                 </div>
                 <div className='col-lg-5'>
-                    <div className='card border-0 shadow-sm'>
-                        <div className='card-body'>
-                            <h6 className='card-title mb-3'>Order Summary</h6>
+                    <div className='lux-panel'>
+                            <h6 className='lux-summary-title'>Order Summary</h6>
                             {lines.map(({ product, qty }) => (
                                 <div key={product.id} className='d-flex justify-content-between mb-1'>
-                                    <span>{product.emoji} {product.name} × {qty}</span>
+                                    <span>{product.name} × {qty}</span>
                                     <span>{money(product.price * qty)}</span>
                                 </div>
                             ))}
@@ -130,13 +130,12 @@ export default function Checkout() {
                                 <span>Delivery</span>
                                 <span>{fee === 0 ? <span className='text-success fw-semibold'>FREE</span> : money(fee)}</span>
                             </div>
-                            <div className='d-flex justify-content-between fs-5 fw-bold'>
+                            <div className='d-flex justify-content-between align-items-center lux-total'>
                                 <span>Total</span><span>{money(total)}</span>
                             </div>
                             <button className='btn btn-link px-0' onClick={() => navigate('/cart')}>
                                 <i className='bi bi-arrow-left me-1'></i>Back to cart
                             </button>
-                        </div>
                     </div>
                 </div>
             </div>

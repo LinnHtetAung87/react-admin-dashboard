@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { useStore, money } from '../../store';
+import { ProductImage } from '../../components/ui';
 
 export const deliveryFee = (subtotal) => (subtotal === 0 || subtotal >= 50 ? 0 : 4.99);
 
@@ -16,8 +17,9 @@ export default function Cart() {
     if (lines.length === 0) {
         return (
             <div className='container py-5 text-center'>
-                <i className='bi bi-cart-x display-1 text-secondary'></i>
-                <h3 className='mt-4'>Your cart is empty</h3>
+                <div className='lux-eyebrow mb-3'>Shopping Bag</div>
+                <h3 className='lux-heading display-6 mt-2'>Your bag is empty</h3>
+                <hr className='lux-rule' />
                 <p className='text-secondary'>Add some products and they will show up here.</p>
                 <Link to='/shop' className='btn btn-primary'>Continue Shopping</Link>
             </div>
@@ -26,14 +28,14 @@ export default function Cart() {
 
     return (
         <div className='container py-4'>
-            <h3 className='mb-3'>Your Cart</h3>
+            <div className='lux-eyebrow mb-2'>Shopping Bag</div>
+            <h3 className='lux-page-title mb-4'>Your Bag</h3>
             <div className='row g-3'>
                 <div className='col-lg-8'>
-                    <div className='card border-0 shadow-sm'>
-                        <div className='card-body'>
+                    <div className='lux-panel'>
                             {lines.map(({ product, qty }) => (
                                 <div key={product.id} className='d-flex align-items-center gap-3 py-2 border-bottom'>
-                                    <span className='fs-2'>{product.emoji}</span>
+                                    <ProductImage product={product} className='cart-thumb' emojiClassName='cart-thumb-emoji' />
                                     <div className='flex-grow-1'>
                                         <div className='fw-semibold'>{product.name}</div>
                                         <small className='text-secondary'>{money(product.price)} each</small>
@@ -54,13 +56,11 @@ export default function Cart() {
                                     </button>
                                 </div>
                             ))}
-                        </div>
                     </div>
                 </div>
                 <div className='col-lg-4'>
-                    <div className='card border-0 shadow-sm'>
-                        <div className='card-body'>
-                            <h6 className='card-title mb-3'>Order Summary</h6>
+                    <div className='lux-panel'>
+                            <h6 className='lux-summary-title'>Order Summary</h6>
                             <div className='d-flex justify-content-between mb-1'>
                                 <span>Subtotal</span><span>{money(subtotal)}</span>
                             </div>
@@ -74,14 +74,13 @@ export default function Cart() {
                                 </small>
                             )}
                             <hr />
-                            <div className='d-flex justify-content-between fs-5 fw-bold mb-3'>
+                            <div className='d-flex justify-content-between align-items-center mb-3 lux-total'>
                                 <span>Total</span><span>{money(subtotal + fee)}</span>
                             </div>
                             <Link to='/checkout' className='btn btn-primary w-100'>
                                 <i className='bi bi-lock me-1'></i>Checkout
                             </Link>
                             <Link to='/shop' className='btn btn-link w-100'>Continue shopping</Link>
-                        </div>
                     </div>
                 </div>
             </div>

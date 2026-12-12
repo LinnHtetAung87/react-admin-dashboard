@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 export function Modal({ title, onClose, children, footer, size = '' }) {
     return (
@@ -137,9 +137,27 @@ export function DonutChart({ slices, size = 180 }) {
 
 export function Stars({ rating }) {
     return (
-        <span className='text-warning' title={`${rating} / 5`}>
+        <span className='stars' title={`${rating} / 5`}>
             {'★'.repeat(Math.round(rating))}{'☆'.repeat(5 - Math.round(rating))}
             <span className='text-secondary small ms-1'>{rating.toFixed(1)}</span>
         </span>
+    );
+}
+
+
+// Real product photo with graceful fallback to the emoji placeholder.
+export function ProductImage({ product, className = 'product-photo', emojiClassName = 'product-emoji' }) {
+    const [failed, setFailed] = useState(false);
+    if (!product?.image || failed) {
+        return <span className={emojiClassName} aria-hidden='true'>{product?.emoji || '📦'}</span>;
+    }
+    return (
+        <img
+            src={product.image}
+            alt={product.name}
+            className={className}
+            loading='lazy'
+            onError={() => setFailed(true)}
+        />
     );
 }
