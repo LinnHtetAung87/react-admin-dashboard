@@ -3,6 +3,24 @@ import React, { createContext, useContext, useEffect, useMemo, useState } from '
 const StoreContext = createContext(null);
 export const useStore = () => useContext(StoreContext);
 
+export const DEMO_CUSTOMER = { name: 'Demo Customer', email: 'customer@demo.com', password: 'customer123' };
+
+// Demo-only password hashing for localStorage accounts. This is not a
+// substitute for server-side authentication in a real production system.
+export function hashPassword(password) {
+    const input = `linn-tech-store::${password}`;
+    let h1 = 0xdeadbeef;
+    let h2 = 0x41c6ce57;
+    for (let i = 0; i < input.length; i += 1) {
+        const ch = input.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return `demo-hash-${(h2 >>> 0).toString(16).padStart(8, '0')}${(h1 >>> 0).toString(16).padStart(8, '0')}`;
+}
+
 export const DEMO_ACCOUNTS = [
     { name: 'Linn Htet Aung', email: 'admin@demo.com', password: 'admin123', role: 'Admin' },
     { name: 'May Thazin', email: 'manager@demo.com', password: 'manager123', role: 'Manager' },
@@ -30,6 +48,16 @@ const seedUsers = [
     { id: 12, name: 'Min Thu', email: 'min.thu@example.com', role: 'Customer', status: 'Active', joined: daysAgo(30) },
     { id: 13, name: 'Yadanar Moe', email: 'yadanar.moe@example.com', role: 'Customer', status: 'Active', joined: daysAgo(18) },
     { id: 14, name: 'Kaung Myat', email: 'kaung.myat@example.com', role: 'Customer', status: 'Active', joined: daysAgo(6) },
+];
+
+const seedCustomers = [
+    {
+        id: 1,
+        name: DEMO_CUSTOMER.name,
+        email: DEMO_CUSTOMER.email,
+        passwordHash: hashPassword(DEMO_CUSTOMER.password),
+        joined: daysAgo(30),
+    },
 ];
 
 const seedProducts = [
@@ -87,6 +115,29 @@ export const seedSettings = {
     footerText: 'Objects of desire, crafted for the modern connoisseur. Quality tech, honest prices, fast UK delivery.',
     showCategories: true,
     productsPerRow: 4,
+    headerBg: '#faf8f3',
+    footerBg: '#141414',
+    announcementBg: '#141414',
+    announcementTextColor: '#e9e2d2',
+    buttonColor: '#141414',
+    cardBg: '#ffffff',
+    heroAlign: 'left',
+    showMenuCategories: true,
+    banners: [
+        {
+            id: 1,
+            type: 'image-text',
+            title: 'The Winter Edit',
+            body: 'Considered pieces for the season — complimentary delivery on orders over £50.',
+            buttonText: 'Discover More',
+            buttonLink: '/shop',
+            image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1200&q=80',
+            bgColor: '#141414',
+            textColor: '#f2ede3',
+            position: 'below-hero',
+            visible: true,
+        },
+    ],
 };
 
 // --- Role permissions (Admin → Roles) ---
@@ -171,6 +222,17 @@ function loadSettings() {
     return stored && typeof stored === 'object' ? { ...seedSettings, ...stored } : seedSettings;
 }
 
+function loadCustomers() {
+    const stored = load('rad_customers', null);
+    if (!Array.isArray(stored)) return seedCustomers;
+    // Migration: older browsers have no customer accounts yet. Add the demo
+    // customer without disturbing any accounts already registered.
+    if (!stored.some((c) => c.email?.toLowerCase() === DEMO_CUSTOMER.email)) {
+        return [...stored, seedCustomers[0]];
+    }
+    return stored;
+}
+
 export function StoreProvider({ children }) {
     const [users, setUsers] = useState(() => load('rad_users', seedUsers));
     const [products, setProducts] = useState(loadProducts);
@@ -180,6 +242,8 @@ export function StoreProvider({ children }) {
     const [session, setSession] = useState(() => load('rad_session', null));
     const [myOrderIds, setMyOrderIds] = useState(() => load('rad_my_orders', []));
     const [permissions, setPermissions] = useState(loadPermissions);
+    const [customers, setCustomers] = useState(loadCustomers);
+    const [customerSession, setCustomerSession] = useState(() => load('rad_customer_session', null));
 
     // Uploaded images live in localStorage as data URLs — guard the quota.
     const persist = (key, value) => {
@@ -194,6 +258,8 @@ export function StoreProvider({ children }) {
     useEffect(() => { persist('rad_session', session); }, [session]);
     useEffect(() => { persist('rad_my_orders', myOrderIds); }, [myOrderIds]);
     useEffect(() => { persist('rad_permissions', permissions); }, [permissions]);
+    useEffect(() => { persist('rad_customers', customers); }, [customers]);
+    useEffect(() => { persist('rad_customer_session', customerSession); }, [customerSession]);
 
     useEffect(() => {
         const root = document.documentElement;
@@ -205,14 +271,23 @@ export function StoreProvider({ children }) {
         root.style.setProperty('--lux-gold-dark', shade(settings.accentColor || '#a98a56', 0.8));
         root.style.setProperty('--lux-red', settings.redColor || '#b71234');
         root.style.setProperty('--lux-serif', `'${settings.displayFont || 'Cormorant Garamond'}', Georgia, 'Times New Roman', serif`);
+        root.style.setProperty('--lux-button', settings.buttonColor || '#141414');
         if (settings.theme === 'dark') {
-            root.style.removeProperty('--lux-ivory');
-            root.style.removeProperty('--bs-body-bg');
+            ['--lux-ivory', '--bs-body-bg', '--lux-header-bg', '--lux-footer-bg',
+                '--lux-announcement-bg', '--lux-announcement-text', '--lux-card-bg']
+                .forEach((name) => root.style.removeProperty(name));
         } else {
             root.style.setProperty('--lux-ivory', settings.bgColor || '#faf8f3');
             root.style.setProperty('--bs-body-bg', settings.bgColor || '#faf8f3');
+            root.style.setProperty('--lux-header-bg', settings.headerBg || settings.bgColor || '#faf8f3');
+            root.style.setProperty('--lux-footer-bg', settings.footerBg || '#141414');
+            root.style.setProperty('--lux-announcement-bg', settings.announcementBg || '#141414');
+            root.style.setProperty('--lux-announcement-text', settings.announcementTextColor || '#e9e2d2');
+            root.style.setProperty('--lux-card-bg', settings.cardBg || '#ffffff');
         }
-    }, [settings.theme, settings.accentColor, settings.redColor, settings.bgColor, settings.displayFont]);
+    }, [settings.theme, settings.accentColor, settings.redColor, settings.bgColor, settings.displayFont,
+        settings.headerBg, settings.footerBg, settings.announcementBg, settings.announcementTextColor,
+        settings.buttonColor, settings.cardBg]);
 
     const value = useMemo(() => {
         const role = session?.role;
@@ -226,9 +301,11 @@ export function StoreProvider({ children }) {
         };
 
         const nextId = (list) => (list.length ? Math.max(...list.map((x) => x.id)) + 1 : 1);
+        const currentCustomer = customers.find((c) => c.id === customerSession?.id) || null;
 
         return {
             users, products, orders, settings, cart, session, myOrderIds, can, permissions,
+            customers, customerSession, currentCustomer,
             login(email, password) {
                 const account = DEMO_ACCOUNTS.find(
                     (a) => a.email.toLowerCase() === email.trim().toLowerCase() && a.password === password
@@ -241,6 +318,53 @@ export function StoreProvider({ children }) {
             logout() { setSession(null); },
             updateProfile(name, email) {
                 setSession((s) => (s ? { ...s, name, email } : s));
+            },
+            registerCustomer({ name, email, password }) {
+                const cleanEmail = email.trim().toLowerCase();
+                if (customers.some((c) => c.email.toLowerCase() === cleanEmail)) {
+                    return { ok: false, error: 'An account with this email already exists. Please sign in.' };
+                }
+                const customer = {
+                    id: nextId(customers),
+                    name: name.trim(),
+                    email: cleanEmail,
+                    passwordHash: hashPassword(password),
+                    joined: new Date().toISOString().slice(0, 10),
+                };
+                setCustomers((list) => [...list, customer]);
+                setCustomerSession({ id: customer.id, email: customer.email });
+                return { ok: true, customer };
+            },
+            loginCustomer(email, password) {
+                const cleanEmail = email.trim().toLowerCase();
+                const customer = customers.find((c) => c.email.toLowerCase() === cleanEmail);
+                if (!customer || customer.passwordHash !== hashPassword(password)) {
+                    return { ok: false, error: 'Email or password is incorrect.' };
+                }
+                setCustomerSession({ id: customer.id, email: customer.email });
+                return { ok: true, customer };
+            },
+            logoutCustomer() { setCustomerSession(null); },
+            updateCustomerProfile(id, { name, email }) {
+                const cleanEmail = email.trim().toLowerCase();
+                if (customers.some((c) => c.id !== id && c.email.toLowerCase() === cleanEmail)) {
+                    return { ok: false, error: 'Another account already uses this email.' };
+                }
+                setCustomers((list) => list.map((c) => (
+                    c.id === id ? { ...c, name: name.trim(), email: cleanEmail } : c
+                )));
+                setCustomerSession((s) => (s?.id === id ? { ...s, email: cleanEmail } : s));
+                return { ok: true };
+            },
+            changeCustomerPassword(id, currentPassword, newPassword) {
+                const customer = customers.find((c) => c.id === id);
+                if (!customer || customer.passwordHash !== hashPassword(currentPassword)) {
+                    return { ok: false, error: 'Current password is incorrect.' };
+                }
+                setCustomers((list) => list.map((c) => (
+                    c.id === id ? { ...c, passwordHash: hashPassword(newPassword) } : c
+                )));
+                return { ok: true };
             },
             addUser(data) {
                 const user = { ...data, id: nextId(users), joined: new Date().toISOString().slice(0, 10) };
@@ -263,10 +387,10 @@ export function StoreProvider({ children }) {
             updateOrderStatus(id, status) {
                 setOrders((o) => o.map((x) => (x.id === id ? { ...x, status } : x)));
             },
-            placeOrder({ customer, email, address, items, total }) {
+            placeOrder({ customer, email, address, items, total, customerId = null }) {
                 const order = {
                     id: nextId(orders),
-                    customer, email, address, items, total,
+                    customer, email, address, items, total, customerId,
                     status: 'Processing',
                     date: new Date().toISOString().slice(0, 10),
                 };
@@ -303,7 +427,7 @@ export function StoreProvider({ children }) {
             removeFromCart(productId) { setCart((c) => c.filter((i) => i.productId !== productId)); },
             clearCart() { setCart([]); },
         };
-    }, [users, products, orders, settings, cart, session, myOrderIds, permissions]);
+    }, [users, products, orders, settings, cart, session, myOrderIds, permissions, customers, customerSession]);
 
     return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }

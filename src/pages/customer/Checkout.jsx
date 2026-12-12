@@ -4,9 +4,9 @@ import { toast } from 'react-toastify';
 import { useStore, money, deliveryFeeFor } from '../../store';
 
 export default function Checkout() {
-    const { cart, products, placeOrder, settings } = useStore();
+    const { cart, products, placeOrder, settings, currentCustomer } = useStore();
     const navigate = useNavigate();
-    const [form, setForm] = useState({ name: '', email: '', address: '', card: '', expiry: '', cvc: '' });
+    const [form, setForm] = useState({ name: currentCustomer?.name || '', email: currentCustomer?.email || '', address: '', card: '', expiry: '', cvc: '' });
     const [errors, setErrors] = useState({});
     const [placed, setPlaced] = useState(null);
 
@@ -70,6 +70,7 @@ export default function Checkout() {
                 productId: product.id, name: product.name, price: product.price, qty,
             })),
             total,
+            customerId: currentCustomer?.id || null,
         });
         toast.success(`Order #${order.id} placed successfully!`);
         setPlaced(order);
@@ -97,6 +98,11 @@ export default function Checkout() {
                     <div className='lux-panel'>
                             <form onSubmit={submit} noValidate>
                                 <h6 className='lux-summary-title'>Your Details</h6>
+                                {currentCustomer ? (
+                                    <p className='text-secondary'>Signed in as <strong>{currentCustomer.name}</strong> ({currentCustomer.email}). This order will appear in your account.</p>
+                                ) : (
+                                    <p className='text-secondary'>Checking out as a guest. <Link to='/account/login'>Sign in</Link> or <Link to='/account/register'>register</Link> to keep orders in your account.</p>
+                                )}
                                 {field('name', 'Full name', { placeholder: 'Linn Htet Aung' })}
                                 {field('email', 'Email', { type: 'email', placeholder: 'you@example.com' })}
                                 {field('address', 'Delivery address', { placeholder: '1 High Street, London' })}

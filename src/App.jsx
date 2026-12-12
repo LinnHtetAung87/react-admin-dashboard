@@ -18,6 +18,7 @@ import ProductDetail from './pages/customer/ProductDetail';
 import Cart from './pages/customer/Cart';
 import Checkout from './pages/customer/Checkout';
 import MyOrders from './pages/customer/MyOrders';
+import { CustomerLogin, CustomerRegister, AccountProfile } from './pages/customer/Account';
 
 function RequireAuth({ children }) {
     const { session } = useStore();
@@ -35,6 +36,9 @@ export default function App() {
                 <Route path='cart' element={<Cart />} />
                 <Route path='checkout' element={<Checkout />} />
                 <Route path='my-orders' element={<MyOrders />} />
+                <Route path='account' element={<AccountProfile />} />
+                <Route path='account/login' element={<CustomerLogin />} />
+                <Route path='account/register' element={<CustomerRegister />} />
             </Route>
             <Route path='login' element={<Login />} />
             <Route path='admin' element={<RequireAuth><AdminLayout /></RequireAuth>}>

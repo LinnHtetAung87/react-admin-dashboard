@@ -4,8 +4,11 @@ import { useStore, money } from '../../store';
 import { StatusBadge } from '../../components/ui';
 
 export default function MyOrders() {
-    const { orders, myOrderIds } = useStore();
-    const mine = orders.filter((o) => myOrderIds.includes(o.id)).sort((a, b) => b.id - a.id);
+    const { orders, myOrderIds, currentCustomer } = useStore();
+    const mine = orders.filter((o) => myOrderIds.includes(o.id)
+        || (currentCustomer && (o.customerId === currentCustomer.id
+            || o.email?.toLowerCase() === currentCustomer.email.toLowerCase())))
+        .sort((a, b) => b.id - a.id);
 
     return (
         <div className='container py-4'>
@@ -16,8 +19,8 @@ export default function MyOrders() {
                     <div className='lux-eyebrow mb-3'>My Orders</div>
                     <h4 className='lux-heading display-6 mt-2'>No orders yet</h4>
                     <hr className='lux-rule' />
-                    <p className='text-secondary'>Orders you place from this browser will appear here.</p>
-                    <Link to='/shop' className='btn btn-primary'>Start Shopping</Link>
+                    <p className='text-secondary'>{currentCustomer ? 'Orders placed with your account email will appear here.' : 'Guest orders placed from this browser will appear here. Sign in to see account orders.'}</p>
+                    <div className='d-flex justify-content-center gap-2'><Link to='/shop' className='btn btn-primary'>Start Shopping</Link>{!currentCustomer && <Link to='/account/login' className='btn btn-outline-primary'>Sign In</Link>}</div>
                 </div>
             ) : (
                 <div className='row g-3'>

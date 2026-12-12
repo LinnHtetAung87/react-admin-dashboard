@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { useStore, money, seedSettings } from '../../store';
-import { ImageUpload, Stars, renderHeadline } from '../../components/ui';
+import { ImageUpload, Stars, renderHeadline, PromoBanner } from '../../components/ui';
 
 const FONTS = ['Cormorant Garamond', 'Playfair Display', 'EB Garamond'];
 
@@ -56,9 +56,48 @@ export default function Design() {
         showCategories: settings.showCategories !== false,
         productsPerRow: Number(settings.productsPerRow) || 4,
         maintenance: Boolean(settings.maintenance),
+        headerBg: settings.headerBg || seedSettings.headerBg,
+        footerBg: settings.footerBg || seedSettings.footerBg,
+        announcementBg: settings.announcementBg || seedSettings.announcementBg,
+        announcementTextColor: settings.announcementTextColor || seedSettings.announcementTextColor,
+        buttonColor: settings.buttonColor || seedSettings.buttonColor,
+        cardBg: settings.cardBg || seedSettings.cardBg,
+        heroAlign: settings.heroAlign || 'left',
+        showMenuCategories: settings.showMenuCategories !== false,
+        banners: Array.isArray(settings.banners)
+            ? settings.banners.map((b) => ({ ...b }))
+            : seedSettings.banners.map((b) => ({ ...b })),
     }));
 
     const set = (key, value) => setForm((f) => ({ ...f, [key]: value }));
+    const updateBanner = (id, key, value) => setForm((f) => ({
+        ...f,
+        banners: f.banners.map((b) => (b.id === id ? { ...b, [key]: value } : b)),
+    }));
+    const addBanner = () => setForm((f) => ({
+        ...f,
+        banners: [...f.banners, {
+            id: Date.now(),
+            type: 'text',
+            title: 'A New Announcement',
+            body: 'Share something beautiful with your clients.',
+            buttonText: 'Discover More',
+            buttonLink: '/shop',
+            image: '',
+            bgColor: '#141414',
+            textColor: '#f2ede3',
+            position: 'below-hero',
+            visible: true,
+        }],
+    }));
+    const deleteBanner = (id) => setForm((f) => ({ ...f, banners: f.banners.filter((b) => b.id !== id) }));
+    const moveBanner = (index, direction) => setForm((f) => {
+        const banners = [...f.banners];
+        const target = index + direction;
+        if (target < 0 || target >= banners.length) return f;
+        [banners[index], banners[target]] = [banners[target], banners[index]];
+        return { ...f, banners };
+    });
     const previewProduct = useMemo(
         () => products.find((p) => p.visible) || products[0],
         [products]
@@ -81,6 +120,11 @@ export default function Design() {
             accentColor: seedSettings.accentColor, redColor: seedSettings.redColor,
             bgColor: seedSettings.bgColor, displayFont: seedSettings.displayFont,
             footerText: seedSettings.footerText, showCategories: true, productsPerRow: 4,
+            headerBg: seedSettings.headerBg, footerBg: seedSettings.footerBg,
+            announcementBg: seedSettings.announcementBg,
+            announcementTextColor: seedSettings.announcementTextColor,
+            buttonColor: seedSettings.buttonColor, cardBg: seedSettings.cardBg,
+            heroAlign: 'left', showMenuCategories: true,
         }));
         toast.info('Design defaults restored in the form — press Save to apply.');
     };
@@ -152,6 +196,14 @@ export default function Design() {
                                     <label className='form-check-label' htmlFor='showHero'>Show hero section</label>
                                 </div>
                                 <div className='row g-3'>
+                                    <div className='col-md-6'>
+                                        <label className='form-label'>Hero text alignment</label>
+                                        <select className='form-select' value={form.heroAlign}
+                                            onChange={(e) => set('heroAlign', e.target.value)}>
+                                            <option value='left'>Left</option>
+                                            <option value='center'>Centre</option>
+                                        </select>
+                                    </div>
                                     <div className='col-12'>
                                         <label className='form-label'>Eyebrow text</label>
                                         <input className='form-control' value={form.heroEyebrow}
@@ -198,6 +250,30 @@ export default function Design() {
                                         <ColorField label='Background (ivory)' value={form.bgColor}
                                             onChange={(v) => set('bgColor', v)} />
                                     </div>
+                                    <div className='col-md-4'>
+                                        <ColorField label='Header background' value={form.headerBg}
+                                            onChange={(v) => set('headerBg', v)} />
+                                    </div>
+                                    <div className='col-md-4'>
+                                        <ColorField label='Footer background' value={form.footerBg}
+                                            onChange={(v) => set('footerBg', v)} />
+                                    </div>
+                                    <div className='col-md-4'>
+                                        <ColorField label='Announcement background' value={form.announcementBg}
+                                            onChange={(v) => set('announcementBg', v)} />
+                                    </div>
+                                    <div className='col-md-4'>
+                                        <ColorField label='Announcement text' value={form.announcementTextColor}
+                                            onChange={(v) => set('announcementTextColor', v)} />
+                                    </div>
+                                    <div className='col-md-4'>
+                                        <ColorField label='Button colour' value={form.buttonColor}
+                                            onChange={(v) => set('buttonColor', v)} />
+                                    </div>
+                                    <div className='col-md-4'>
+                                        <ColorField label='Card background' value={form.cardBg}
+                                            onChange={(v) => set('cardBg', v)} />
+                                    </div>
                                     <div className='col-12'>
                                         <label className='form-label'>Display serif font</label>
                                         <select className='form-select' value={form.displayFont}
@@ -228,6 +304,12 @@ export default function Design() {
                                                 onChange={(e) => set('showCategories', e.target.checked)} />
                                             <label className='form-check-label' htmlFor='showCategories'>Show category filter</label>
                                         </div>
+                                        <div className='form-check form-switch mb-2'>
+                                            <input className='form-check-input' type='checkbox' id='showMenuCategories'
+                                                checked={form.showMenuCategories}
+                                                onChange={(e) => set('showMenuCategories', e.target.checked)} />
+                                            <label className='form-check-label' htmlFor='showMenuCategories'>Show categories in full-screen menu</label>
+                                        </div>
                                         <div className='form-check form-switch'>
                                             <input className='form-check-input' type='checkbox' id='designMaintenance'
                                                 checked={form.maintenance}
@@ -249,6 +331,116 @@ export default function Design() {
                             </div>
                         </div>
 
+
+                        <div className='card border-0 shadow-sm mb-3'>
+                            <div className='card-body'>
+                                <div className='d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2'>
+                                    <h6 className='card-title mb-0'><i className='bi bi-megaphone me-2'></i>Promo Banners</h6>
+                                    <button type='button' className='btn btn-sm btn-outline-primary' onClick={addBanner}>
+                                        <i className='bi bi-plus-lg me-1'></i>Add Banner
+                                    </button>
+                                </div>
+                                <p className='text-secondary small'>
+                                    Announce with text only, an uploaded image only, or image + text together.
+                                    Use ↑ ↓ to reorder. Changes publish when you press Save Design.
+                                </p>
+                                {form.banners.length === 0 && (
+                                    <div className='alert alert-secondary mb-0'>No promo banners yet. Add one to announce a collection or offer.</div>
+                                )}
+                                {form.banners.map((banner, index) => (
+                                    <div className='promo-banner-editor mb-3' key={banner.id}>
+                                        <div className='d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3'>
+                                            <strong>Banner {index + 1}</strong>
+                                            <div className='d-flex align-items-center gap-2'>
+                                                <div className='form-check form-switch mb-0'>
+                                                    <input className='form-check-input' type='checkbox'
+                                                        id={`banner-visible-${banner.id}`}
+                                                        checked={banner.visible !== false}
+                                                        onChange={(e) => updateBanner(banner.id, 'visible', e.target.checked)} />
+                                                    <label className='form-check-label' htmlFor={`banner-visible-${banner.id}`}>Show</label>
+                                                </div>
+                                                <button type='button' className='btn btn-sm btn-outline-secondary'
+                                                    disabled={index === 0} onClick={() => moveBanner(index, -1)} aria-label='Move banner up'>
+                                                    <i className='bi bi-arrow-up'></i>
+                                                </button>
+                                                <button type='button' className='btn btn-sm btn-outline-secondary'
+                                                    disabled={index === form.banners.length - 1} onClick={() => moveBanner(index, 1)} aria-label='Move banner down'>
+                                                    <i className='bi bi-arrow-down'></i>
+                                                </button>
+                                                <button type='button' className='btn btn-sm btn-outline-danger'
+                                                    onClick={() => deleteBanner(banner.id)} aria-label='Delete banner'>
+                                                    <i className='bi bi-trash'></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div className='row g-3'>
+                                            <div className='col-md-6'>
+                                                <label className='form-label'>Banner type</label>
+                                                <select className='form-select' value={banner.type}
+                                                    onChange={(e) => updateBanner(banner.id, 'type', e.target.value)}>
+                                                    <option value='text'>Text only</option>
+                                                    <option value='image'>Image only</option>
+                                                    <option value='image-text'>Image + text</option>
+                                                </select>
+                                            </div>
+                                            <div className='col-md-6'>
+                                                <label className='form-label'>Position</label>
+                                                <select className='form-select' value={banner.position}
+                                                    onChange={(e) => updateBanner(banner.id, 'position', e.target.value)}>
+                                                    <option value='below-hero'>Below hero</option>
+                                                    <option value='above-footer'>Above footer</option>
+                                                </select>
+                                            </div>
+                                            {banner.type !== 'image' && (
+                                                <>
+                                                    <div className='col-12'>
+                                                        <label className='form-label'>Title</label>
+                                                        <input className='form-control' value={banner.title || ''}
+                                                            onChange={(e) => updateBanner(banner.id, 'title', e.target.value)} />
+                                                    </div>
+                                                    <div className='col-12'>
+                                                        <label className='form-label'>Body text</label>
+                                                        <textarea className='form-control' rows='2' value={banner.body || ''}
+                                                            onChange={(e) => updateBanner(banner.id, 'body', e.target.value)} />
+                                                    </div>
+                                                </>
+                                            )}
+                                            {banner.type !== 'text' && (
+                                                <div className='col-12'>
+                                                    <ImageUpload
+                                                        label='Banner image'
+                                                        value={banner.image || ''}
+                                                        onChange={(image) => updateBanner(banner.id, 'image', image)}
+                                                        hint='Upload a wide promotional photo'
+                                                    />
+                                                    {!banner.image && <small className='text-warning'>Upload an image for this banner type, or it will fall back to text.</small>}
+                                                </div>
+                                            )}
+                                            <div className='col-md-6'>
+                                                <label className='form-label'>Button text (optional)</label>
+                                                <input className='form-control' value={banner.buttonText || ''}
+                                                    onChange={(e) => updateBanner(banner.id, 'buttonText', e.target.value)} />
+                                            </div>
+                                            <div className='col-md-6'>
+                                                <label className='form-label'>Button link</label>
+                                                <input className='form-control' value={banner.buttonLink || ''}
+                                                    placeholder='/shop or https://…'
+                                                    onChange={(e) => updateBanner(banner.id, 'buttonLink', e.target.value)} />
+                                            </div>
+                                            <div className='col-md-6'>
+                                                <ColorField label='Banner background' value={banner.bgColor || '#141414'}
+                                                    onChange={(v) => updateBanner(banner.id, 'bgColor', v)} />
+                                            </div>
+                                            <div className='col-md-6'>
+                                                <ColorField label='Banner text' value={banner.textColor || '#f2ede3'}
+                                                    onChange={(v) => updateBanner(banner.id, 'textColor', v)} />
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
                         <button type='submit' className='btn btn-primary btn-lg w-100 mb-4'>
                             <i className='bi bi-check-lg me-1'></i>Save Design
                         </button>
@@ -265,12 +457,18 @@ export default function Design() {
                                     '--lux-gold-dark': form.accentColor,
                                     '--lux-red': form.redColor,
                                     '--lux-serif': `'${form.displayFont}', Georgia, serif`,
+                                    '--lux-header-bg': form.headerBg,
+                                    '--lux-footer-bg': form.footerBg,
+                                    '--lux-announcement-bg': form.announcementBg,
+                                    '--lux-announcement-text': form.announcementTextColor,
+                                    '--lux-button': form.buttonColor,
+                                    '--lux-card-bg': form.cardBg,
                                 }}
                             >
                                 {form.announcementOn && form.announcement && (
-                                    <div className='announcement-bar'>{form.announcement}</div>
+                                    <div className='announcement-bar' style={{ background: form.announcementBg, color: form.announcementTextColor }}>{form.announcement}</div>
                                 )}
-                                <div className='design-preview-header'>
+                                <div className='design-preview-header' style={{ background: form.headerBg }}>
                                     <i className='bi bi-list'></i>
                                     <span style={{ ...serif, letterSpacing: '0.22em', textTransform: 'uppercase', fontWeight: 600 }}>
                                         {form.storeName || 'Store Name'}
@@ -281,7 +479,7 @@ export default function Design() {
                                     {form.logoText || form.storeName || 'Store Name'}
                                 </div>
                                 {form.showHero && (
-                                    <div className='design-preview-hero'>
+                                    <div className={`design-preview-hero ${form.heroAlign === 'center' ? 'text-center' : ''}`}>
                                         <div>
                                             <div className='lux-eyebrow mb-2' style={{ color: form.accentColor }}>
                                                 {form.heroEyebrow || `${form.storeName} · Collection`}
@@ -289,14 +487,17 @@ export default function Design() {
                                             <div className='hero-title design-preview-title' style={serif}>
                                                 {renderHeadline(form.heroHeadline)}
                                             </div>
-                                            <hr className='lux-rule lux-rule-start' style={{ background: form.accentColor }} />
-                                            <p className='hero-lede mb-0'>{form.heroSub}</p>
+                                            <hr className={`lux-rule ${form.heroAlign === 'center' ? '' : 'lux-rule-start'}`} style={{ background: form.accentColor }} />
+                                            <p className={`hero-lede mb-0 ${form.heroAlign === 'center' ? 'mx-auto' : ''}`}>{form.heroSub}</p>
                                         </div>
                                         {form.heroImage && (
                                             <img src={form.heroImage} alt='Hero preview' className='design-preview-hero-img' />
                                         )}
                                     </div>
                                 )}
+                                {form.banners.filter((b) => b.visible !== false).slice(0, 1).map((banner) => (
+                                    <PromoBanner key={banner.id} banner={banner} preview />
+                                ))}
                                 {form.showCategories && (
                                     <div className='design-preview-cats'>
                                         <span className='lux-filter-btn active' style={{ borderBottomColor: form.accentColor }}>All</span>
@@ -305,7 +506,7 @@ export default function Design() {
                                     </div>
                                 )}
                                 {previewProduct && (
-                                    <div className='design-preview-card'>
+                                    <div className='design-preview-card' style={{ background: form.cardBg }}>
                                         {previewProduct.image
                                             ? <img src={previewProduct.image} alt='' className='product-photo' />
                                             : <span className='product-emoji'>{previewProduct.emoji}</span>}
@@ -316,11 +517,11 @@ export default function Design() {
                                             <div className='product-name mb-1' style={serif}>{previewProduct.name}</div>
                                             <Stars rating={previewProduct.rating} />
                                             <div className='product-price my-2'>{money(previewProduct.price)}</div>
-                                            <span className='btn btn-primary w-100'>Add to Bag</span>
+                                            <span className='btn btn-primary w-100' style={{ background: form.buttonColor, borderColor: form.buttonColor }}>Add to Bag</span>
                                         </div>
                                     </div>
                                 )}
-                                <div className='design-preview-footer'>
+                                <div className='design-preview-footer' style={{ background: form.footerBg }}>
                                     <div className='lux-red-bar' style={{ background: form.redColor }}></div>
                                     <div className='p-3'>
                                         <div style={{ ...serif, letterSpacing: '0.22em', textTransform: 'uppercase', color: '#f2ede3' }}>

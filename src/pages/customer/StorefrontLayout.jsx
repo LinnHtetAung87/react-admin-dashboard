@@ -1,10 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import { useStore, money } from '../../store';
 
 export default function StorefrontLayout() {
-    const { settings, cart, toggleTheme, session, products } = useStore();
+    const { settings, cart, toggleTheme, session, products, currentCustomer, logoutCustomer } = useStore();
     const navigate = useNavigate();
+    const location = useLocation();
     const [menuOpen, setMenuOpen] = useState(false);
     const cartCount = cart.reduce((s, i) => s + i.qty, 0);
     const threshold = Number(settings.freeDeliveryThreshold ?? 50);
@@ -29,10 +31,26 @@ export default function StorefrontLayout() {
         navigate(to);
     };
 
+    const signOutCustomer = () => {
+        setMenuOpen(false);
+        logoutCustomer();
+        toast.info('You have signed out.');
+        navigate('/');
+    };
     const menuItems = [
         { label: 'Shop All', to: '/shop' },
-        ...categories.map((c) => ({ label: c, to: `/shop?category=${encodeURIComponent(c)}` })),
-        { label: 'My Orders', to: '/my-orders' },
+        ...(settings.showMenuCategories === false ? [] : categories.map((c) => ({ label: c, to: `/shop?category=${encodeURIComponent(c)}` }))),
+        ...(currentCustomer
+            ? [
+                { label: `My Account — ${currentCustomer.name}`, to: '/account' },
+                { label: 'My Orders', to: '/my-orders' },
+                { label: 'Sign Out', action: signOutCustomer },
+            ]
+            : [
+                { label: 'Sign In', to: '/account/login' },
+                { label: 'Register', to: '/account/register' },
+                { label: 'My Orders', to: '/my-orders' },
+            ]),
         { label: 'Shopping Bag', to: '/cart', count: cartCount },
         { label: session ? 'Admin Atelier' : 'Admin Login', to: session ? '/admin' : '/login' },
     ];
@@ -62,6 +80,18 @@ export default function StorefrontLayout() {
                         <i className='bi bi-bag fs-5'></i>
                         {cartCount > 0 && <span className='lux-cart-badge'>{cartCount}</span>}
                     </Link>
+                    {currentCustomer ? (
+                        <>
+                            <NavLink to='/account' className='nav-link d-none d-lg-block'>
+                                <i className='bi bi-person me-1'></i>{currentCustomer.name.split(' ')[0]}
+                            </NavLink>
+                            <button type='button' className='btn btn-link nav-link d-none d-lg-block' onClick={signOutCustomer}>
+                                Sign Out
+                            </button>
+                        </>
+                    ) : (
+                        <NavLink to='/account/login' className='nav-link d-none d-md-block'>Sign In / Register</NavLink>
+                    )}
                     <Link to={session ? '/admin' : '/login'} className='btn btn-outline-primary btn-sm ms-3 d-none d-sm-inline-block'>
                         {session ? 'Admin' : 'Admin Login'}
                     </Link>
@@ -81,7 +111,7 @@ export default function StorefrontLayout() {
                         <button
                             key={item.label}
                             className='lux-menu-item'
-                            onClick={() => go(item.to)}
+                            onClick={() => (item.action ? item.action() : go(item.to))}
                             tabIndex={menuOpen ? 0 : -1}
                         >
                             <span>
@@ -96,7 +126,7 @@ export default function StorefrontLayout() {
             </div>
 
             <main className='flex-grow-1'>
-                {settings.maintenance ? (
+                {settings.maintenance && !location.pathname.startsWith('/account') && location.pathname !== '/my-orders' ? (
                     <div className='container py-5 text-center'>
                         <div className='py-5'>
                             <div className='lux-eyebrow mb-3'>Maison</div>
@@ -128,7 +158,8 @@ export default function StorefrontLayout() {
                             <ul className='list-unstyled mb-0'>
                                 <li className='mb-2'><Link to='/shop'>Collection</Link></li>
                                 <li className='mb-2'><Link to='/cart'>Shopping Bag</Link></li>
-                                <li><Link to='/my-orders'>My Orders</Link></li>
+                                <li className='mb-2'><Link to='/my-orders'>My Orders</Link></li>
+                                <li><Link to={currentCustomer ? '/account' : '/account/login'}>{currentCustomer ? 'My Account' : 'Sign In / Register'}</Link></li>
                             </ul>
                         </div>
                         <div className='col-6 col-md-2'>

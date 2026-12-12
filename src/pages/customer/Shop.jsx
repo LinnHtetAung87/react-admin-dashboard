@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { useStore, money } from '../../store';
-import { Stars, ProductImage, renderHeadline } from '../../components/ui';
+import { Stars, ProductImage, renderHeadline, PromoBanners } from '../../components/ui';
 
 
 export default function Shop() {
@@ -51,8 +51,9 @@ export default function Shop() {
         return <span className='stock-note'>In Stock</span>;
     };
 
+    const heroCentered = settings.heroAlign === 'center';
     const searchBox = (
-        <div className='input-group input-group-lg hero-search' style={{ maxWidth: '28rem' }}>
+        <div className={`input-group input-group-lg hero-search ${heroCentered ? 'mx-auto' : ''}`} style={{ maxWidth: '28rem' }}>
             <span className='input-group-text'><i className='bi bi-search'></i></span>
             <input
                 className='form-control' placeholder='Search the collection…'
@@ -68,11 +69,11 @@ export default function Shop() {
             <section className='hero-section'>
                 <div className='container'>
                     <div className='row align-items-center g-5'>
-                        <div className='col-lg-6'>
+                        <div className={`col-lg-6 ${heroCentered ? 'text-center' : ''}`}>
                             <div className='lux-eyebrow mb-3'>{settings.heroEyebrow || `${settings.storeName} · Collection`}</div>
                             <h1 className='hero-title'>{renderHeadline(settings.heroHeadline || 'The Art of *Everyday* Luxury')}</h1>
-                            <hr className='lux-rule lux-rule-start' />
-                            <p className='hero-lede mb-4'>{settings.heroSub}</p>
+                            <hr className={`lux-rule ${heroCentered ? '' : 'lux-rule-start'}`} />
+                            <p className={`hero-lede mb-4 ${heroCentered ? 'mx-auto' : ''}`}>{settings.heroSub}</p>
                             {searchBox}
                         </div>
                         {settings.heroImage && (
@@ -86,6 +87,8 @@ export default function Shop() {
                 </div>
             </section>
             )}
+
+            <PromoBanners banners={settings.banners} position='below-hero' />
 
             <div className={`container pb-4 ${settings.showHero === false ? 'pt-5' : ''}`} id='collection'>
                 <div className='text-center mb-4'>
@@ -156,6 +159,7 @@ export default function Shop() {
                     )}
                 </div>
             </div>
+            <PromoBanners banners={settings.banners} position='above-footer' />
         </>
     );
 }

@@ -8,16 +8,24 @@ const SORTS = [
     { key: 'orders', label: 'Order Count' },
     { key: 'lastOrder', label: 'Last Order' },
     { key: 'name', label: 'Name' },
+    { key: 'joined', label: 'Joined' },
 ];
 
 export default function Customers() {
-    const { orders, can } = useStore();
+    const { orders, customers: registeredCustomers, can } = useStore();
     const [search, setSearch] = useState('');
     const [sortKey, setSortKey] = useState('spent');
     const [sortDir, setSortDir] = useState(-1);
 
     const customers = useMemo(() => {
         const byKey = new Map();
+        for (const c of registeredCustomers) {
+            byKey.set(c.email.toLowerCase(), {
+                key: c.email.toLowerCase(), name: c.name, email: c.email,
+                orders: 0, spent: 0, lastOrder: '—', lastId: 0,
+                registered: true, joined: c.joined || '—',
+            });
+        }
         for (const o of orders) {
             const key = (o.email || o.customer).toLowerCase();
             const existing = byKey.get(key);
@@ -26,19 +34,20 @@ export default function Customers() {
                 byKey.set(key, {
                     key, name: o.customer, email: o.email || '—',
                     orders: 1, spent, lastOrder: o.date, lastId: o.id,
+                    registered: false, joined: '—',
                 });
             } else {
                 existing.orders += 1;
                 existing.spent += spent;
                 if (o.id > existing.lastId) {
                     existing.lastId = o.id;
-                    existing.name = o.customer;
+                    if (!existing.registered) existing.name = o.customer;
                     existing.lastOrder = o.date;
                 }
             }
         }
         return [...byKey.values()];
-    }, [orders]);
+    }, [orders, registeredCustomers]);
 
     const filtered = useMemo(() => {
         const q = search.toLowerCase();
@@ -54,6 +63,7 @@ export default function Customers() {
     }, [customers, search, sortKey, sortDir]);
 
     const repeat = customers.filter((c) => c.orders > 1).length;
+    const registeredCount = customers.filter((c) => c.registered).length;
     const totalSpent = customers.reduce((s, c) => s + c.spent, 0);
     const avgSpend = customers.length ? totalSpent / customers.length : 0;
 
@@ -64,15 +74,16 @@ export default function Customers() {
 
     const exportCsv = () => {
         downloadCsv('customers.csv', [
-            ['Customer', 'Email', 'Orders', 'Total Spent', 'Last Order'],
-            ...filtered.map((c) => [c.name, c.email, c.orders, c.spent.toFixed(2), c.lastOrder]),
+            ['Customer', 'Email', 'Type', 'Joined', 'Orders', 'Total Spent', 'Last Order'],
+            ...filtered.map((c) => [c.name, c.email, c.registered ? 'Registered' : 'Guest', c.joined, c.orders, c.spent.toFixed(2), c.lastOrder]),
         ]);
         toast.info('Customers exported to CSV.');
     };
 
     const stats = [
         { icon: 'bi-people-fill', label: 'Customers', value: customers.length, color: 'primary' },
-        { icon: 'bi-arrow-repeat', label: 'Repeat Customers', value: repeat, color: 'success' },
+        { icon: 'bi-person-check', label: 'Registered Customers', value: registeredCount, color: 'success' },
+        { icon: 'bi-arrow-repeat', label: 'Repeat Customers', value: repeat, color: 'warning' },
         { icon: 'bi-cash-stack', label: 'Lifetime Spend', value: money(totalSpent), color: 'warning' },
         { icon: 'bi-graph-up', label: 'Avg Spend / Customer', value: money(avgSpend), color: 'info' },
     ];
@@ -101,7 +112,7 @@ export default function Customers() {
 
             <div className='row g-3 mb-4'>
                 {stats.map((stat) => (
-                    <div className='col-6 col-lg-3' key={stat.label}>
+                    <div className='col-6 col-md-4 col-xl' key={stat.label}>
                         <div className='card border-0 shadow-sm h-100'>
                             <div className='card-body d-flex align-items-center'>
                                 <span className={`stat-icon bg-${stat.color} bg-opacity-10 text-${stat.color} me-3`}>
@@ -144,6 +155,8 @@ export default function Customers() {
                                 <tr>
                                     <th role='button' onClick={() => toggleSort('name')}>Customer{sortIcon('name')}</th>
                                     <th>Email</th>
+                                    <th>Type</th>
+                                    <th role='button' onClick={() => toggleSort('joined')}>Joined{sortIcon('joined')}</th>
                                     <th role='button' onClick={() => toggleSort('orders')}>Orders{sortIcon('orders')}</th>
                                     <th role='button' onClick={() => toggleSort('spent')}>Total Spent{sortIcon('spent')}</th>
                                     <th role='button' onClick={() => toggleSort('lastOrder')}>Last Order{sortIcon('lastOrder')}</th>
@@ -159,6 +172,8 @@ export default function Customers() {
                                             {c.orders > 1 && <span className='badge bg-warning ms-2'>Repeat</span>}
                                         </td>
                                         <td>{c.email}</td>
+                                        <td><span className={`badge ${c.registered ? 'bg-success' : 'bg-secondary'}`}>{c.registered ? 'Registered' : 'Guest'}</span></td>
+                                        <td>{c.joined}</td>
                                         <td>{c.orders}</td>
                                         <td>{money(c.spent)}</td>
                                         <td>{c.lastOrder}</td>
@@ -173,13 +188,13 @@ export default function Customers() {
                                     </tr>
                                 ))}
                                 {filtered.length === 0 && (
-                                    <tr><td colSpan='6' className='text-center text-secondary py-4'>No customers match your search.</td></tr>
+                                    <tr><td colSpan='8' className='text-center text-secondary py-4'>No customers match your search.</td></tr>
                                 )}
                             </tbody>
                         </table>
                     </div>
                     <small className='text-secondary d-block mt-3'>
-                        Derived from order history — cancelled orders do not count towards spend.
+                        Registered accounts are merged with order history by email. Cancelled orders do not count towards spend.
                     </small>
                 </div>
             </div>

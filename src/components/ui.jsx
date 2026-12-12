@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 
 export function Modal({ title, onClose, children, footer, size = '' }) {
     return (
@@ -271,4 +272,61 @@ export function renderHeadline(text) {
     return (text || '').split(/\*([^*]+)\*/g).map((part, i) =>
         i % 2 === 1 ? <em key={i}>{part}</em> : <React.Fragment key={i}>{part}</React.Fragment>
     );
+}
+
+
+function BannerButton({ banner }) {
+    if (!banner.buttonText || !banner.buttonLink) return null;
+    const style = { borderColor: banner.textColor || 'currentColor', color: banner.textColor || 'currentColor' };
+    if (/^https?:\/\//i.test(banner.buttonLink)) {
+        return <a href={banner.buttonLink} target='_blank' rel='noreferrer' className='btn promo-banner-btn' style={style}>{banner.buttonText}</a>;
+    }
+    return <Link to={banner.buttonLink} className='btn promo-banner-btn' style={style}>{banner.buttonText}</Link>;
+}
+
+export function PromoBanner({ banner, preview = false }) {
+    if (!banner || banner.visible === false) return null;
+    const hasImage = banner.type !== 'text' && banner.image;
+    const hasText = banner.type !== 'image';
+    const style = { backgroundColor: banner.bgColor || '#141414', color: banner.textColor || '#f2ede3' };
+
+    if (banner.type === 'image' && hasImage) {
+        return (
+            <section className={`promo-banner promo-banner-image-only ${preview ? 'promo-banner-preview' : ''}`} style={style}>
+                <img src={banner.image} alt={banner.title || 'Promotion'} className='promo-banner-full-image' />
+                {banner.buttonText && banner.buttonLink && (
+                    <div className='promo-banner-image-action'><BannerButton banner={banner} /></div>
+                )}
+            </section>
+        );
+    }
+
+    return (
+        <section className={`promo-banner ${preview ? 'promo-banner-preview' : ''}`} style={style}>
+            <div className='container'>
+                <div className={`row align-items-center g-4 ${hasImage ? '' : 'justify-content-center text-center'}`}>
+                    {hasImage && (
+                        <div className='col-md-6'>
+                            <img src={banner.image} alt={banner.title || 'Promotion'} className='promo-banner-image' />
+                        </div>
+                    )}
+                    {hasText && (
+                        <div className={hasImage ? 'col-md-6' : 'col-lg-8'}>
+                            <div className='lux-eyebrow mb-3' style={{ color: banner.textColor || 'inherit' }}>Maison Announcement</div>
+                            {banner.title && <h2 className='promo-banner-title'>{banner.title}</h2>}
+                            {banner.body && <p className='promo-banner-body'>{banner.body}</p>}
+                            <BannerButton banner={banner} />
+                        </div>
+                    )}
+                </div>
+            </div>
+        </section>
+    );
+}
+
+export function PromoBanners({ banners, position }) {
+    const visible = (Array.isArray(banners) ? banners : [])
+        .filter((b) => b.visible !== false && (b.position || 'below-hero') === position);
+    if (!visible.length) return null;
+    return <>{visible.map((banner) => <PromoBanner key={banner.id} banner={banner} />)}</>;
 }
