@@ -62,13 +62,79 @@ const seedOrders = [
     { id: 1001, customer: 'Htet Wai', email: 'htet.wai@example.com', items: [{ productId: 8, name: 'Wireless Gaming Mouse', price: 49.99, qty: 2 }], total: 99.98, status: 'Delivered', date: daysAgo(118) },
 ];
 
-const seedSettings = {
+export const DEFAULT_HERO_IMAGE = 'https://images.unsplash.com/photo-1547996160-81dfa63595aa?auto=format&fit=crop&w=1400&q=80';
+
+export const seedSettings = {
     storeName: 'Linn Tech Store',
     announcement: 'Complimentary delivery on orders over £50',
+    announcementOn: true,
     maintenance: false,
     theme: 'light',
     deliveryFee: 4.99,
     freeDeliveryThreshold: 50,
+    // Frontend design (Admin → Design). Empty logoText/heroEyebrow fall
+    // back to the store name so renaming the store stays in step.
+    logoText: '',
+    heroEyebrow: '',
+    heroHeadline: 'The Art of *Everyday* Luxury',
+    heroSub: 'Discover a curated collection of fine technology — considered design, honest prices, delivered with care across the UK.',
+    heroImage: DEFAULT_HERO_IMAGE,
+    showHero: true,
+    accentColor: '#a98a56',
+    redColor: '#b71234',
+    bgColor: '#faf8f3',
+    displayFont: 'Cormorant Garamond',
+    footerText: 'Objects of desire, crafted for the modern connoisseur. Quality tech, honest prices, fast UK delivery.',
+    showCategories: true,
+    productsPerRow: 4,
+};
+
+// --- Role permissions (Admin → Roles) ---
+// Admin always has every permission and cannot be edited or locked out.
+export const PERMISSIONS = [
+    { key: 'products.create', label: 'Create products', group: 'Products' },
+    { key: 'products.edit', label: 'Edit products', group: 'Products' },
+    { key: 'products.delete', label: 'Delete products', group: 'Products' },
+    { key: 'products.visibility', label: 'Show / hide products on storefront', group: 'Products' },
+    { key: 'users.create', label: 'Create users', group: 'Users' },
+    { key: 'users.edit', label: 'Edit users', group: 'Users' },
+    { key: 'users.delete', label: 'Delete users', group: 'Users' },
+    { key: 'orders.view', label: 'View orders', group: 'Orders' },
+    { key: 'orders.status', label: 'Change order status', group: 'Orders' },
+    { key: 'orders.export', label: 'Export orders to CSV', group: 'Orders' },
+    { key: 'customers.view', label: 'View customers', group: 'Customers & Analytics' },
+    { key: 'analytics.view', label: 'View analytics', group: 'Customers & Analytics' },
+    { key: 'settings.site', label: 'Storefront control (Settings)', group: 'Site' },
+    { key: 'settings.design', label: 'Frontend design (Design page)', group: 'Site' },
+    { key: 'roles.manage', label: 'Manage roles & permissions', group: 'Site' },
+];
+
+const permSet = (on) => Object.fromEntries(PERMISSIONS.map(({ key }) => [key, on.includes(key)]));
+export const DEFAULT_PERMISSIONS = {
+    // Matches the original hard-coded behaviour.
+    Manager: permSet(PERMISSIONS.map((x) => x.key).filter(
+        (k) => !['users.delete', 'settings.site', 'settings.design', 'roles.manage'].includes(k)
+    )),
+    Staff: permSet(['orders.view', 'orders.status', 'customers.view', 'analytics.view']),
+};
+
+// Stored matrix merged over defaults, so new permissions gain sane values.
+function loadPermissions() {
+    const stored = load('rad_permissions', null);
+    const merge = (role) => ({
+        ...DEFAULT_PERMISSIONS[role],
+        ...(stored && typeof stored[role] === 'object' ? stored[role] : {}),
+    });
+    return { Manager: merge('Manager'), Staff: merge('Staff') };
+}
+
+const shade = (hex, f) => {
+    const m = /^#?([0-9a-f]{6})$/i.exec(hex || '');
+    if (!m) return hex;
+    const n = parseInt(m[1], 16);
+    const ch = (v) => Math.max(0, Math.min(255, Math.round(v * f)));
+    return `#${[ch(n >> 16), ch((n >> 8) & 255), ch(n & 255)]
+        .map((v) => v.toString(16).padStart(2, '0')).join('')}`;
 };
 
 function load(key, fallback) {
@@ -113,33 +179,56 @@ export function StoreProvider({ children }) {
     const [cart, setCart] = useState(() => load('rad_cart', []));
     const [session, setSession] = useState(() => load('rad_session', null));
     const [myOrderIds, setMyOrderIds] = useState(() => load('rad_my_orders', []));
+    const [permissions, setPermissions] = useState(loadPermissions);
 
-    useEffect(() => { localStorage.setItem('rad_users', JSON.stringify(users)); }, [users]);
-    useEffect(() => { localStorage.setItem('rad_products', JSON.stringify(products)); }, [products]);
-    useEffect(() => { localStorage.setItem('rad_orders', JSON.stringify(orders)); }, [orders]);
-    useEffect(() => { localStorage.setItem('rad_settings', JSON.stringify(settings)); }, [settings]);
-    useEffect(() => { localStorage.setItem('rad_cart', JSON.stringify(cart)); }, [cart]);
-    useEffect(() => { localStorage.setItem('rad_session', JSON.stringify(session)); }, [session]);
-    useEffect(() => { localStorage.setItem('rad_my_orders', JSON.stringify(myOrderIds)); }, [myOrderIds]);
+    // Uploaded images live in localStorage as data URLs — guard the quota.
+    const persist = (key, value) => {
+        try { localStorage.setItem(key, JSON.stringify(value)); }
+        catch (err) { console.warn(`Could not persist ${key} (storage full?)`, err); }
+    };
+    useEffect(() => { persist('rad_users', users); }, [users]);
+    useEffect(() => { persist('rad_products', products); }, [products]);
+    useEffect(() => { persist('rad_orders', orders); }, [orders]);
+    useEffect(() => { persist('rad_settings', settings); }, [settings]);
+    useEffect(() => { persist('rad_cart', cart); }, [cart]);
+    useEffect(() => { persist('rad_session', session); }, [session]);
+    useEffect(() => { persist('rad_my_orders', myOrderIds); }, [myOrderIds]);
+    useEffect(() => { persist('rad_permissions', permissions); }, [permissions]);
 
     useEffect(() => {
-        document.documentElement.setAttribute('data-bs-theme', settings.theme);
-    }, [settings.theme]);
+        const root = document.documentElement;
+        root.setAttribute('data-bs-theme', settings.theme);
+        // Frontend design (Admin → Design) applied via CSS variables.
+        // Custom background applies in light mode only; dark mode keeps
+        // its palette while the accent/red/font carry over.
+        root.style.setProperty('--lux-gold', settings.accentColor || '#a98a56');
+        root.style.setProperty('--lux-gold-dark', shade(settings.accentColor || '#a98a56', 0.8));
+        root.style.setProperty('--lux-red', settings.redColor || '#b71234');
+        root.style.setProperty('--lux-serif', `'${settings.displayFont || 'Cormorant Garamond'}', Georgia, 'Times New Roman', serif`);
+        if (settings.theme === 'dark') {
+            root.style.removeProperty('--lux-ivory');
+            root.style.removeProperty('--bs-body-bg');
+        } else {
+            root.style.setProperty('--lux-ivory', settings.bgColor || '#faf8f3');
+            root.style.setProperty('--bs-body-bg', settings.bgColor || '#faf8f3');
+        }
+    }, [settings.theme, settings.accentColor, settings.redColor, settings.bgColor, settings.displayFont]);
 
     const value = useMemo(() => {
         const role = session?.role;
         const can = (action) => {
             if (!role) return false;
-            if (role === 'Admin') return true;
-            if (role === 'Manager') return action !== 'users.delete' && action !== 'settings.site';
-            if (role === 'Staff') return action === 'orders.status';
+            if (role === 'Admin') return true; // Admin can never be locked out
+            if (role === 'Manager' || role === 'Staff') {
+                return Boolean(permissions[role]?.[action] ?? DEFAULT_PERMISSIONS[role][action]);
+            }
             return false;
         };
 
         const nextId = (list) => (list.length ? Math.max(...list.map((x) => x.id)) + 1 : 1);
 
         return {
-            users, products, orders, settings, cart, session, myOrderIds, can,
+            users, products, orders, settings, cart, session, myOrderIds, can, permissions,
             login(email, password) {
                 const account = DEMO_ACCOUNTS.find(
                     (a) => a.email.toLowerCase() === email.trim().toLowerCase() && a.password === password
@@ -191,6 +280,11 @@ export function StoreProvider({ children }) {
                 return order;
             },
             updateSettings(data) { setSettings((s) => ({ ...s, ...data })); },
+            updatePermission(role, key, value) {
+                if (role !== 'Manager' && role !== 'Staff') return; // Admin is locked
+                setPermissions((p) => ({ ...p, [role]: { ...p[role], [key]: value } }));
+            },
+            resetPermissions() { setPermissions(DEFAULT_PERMISSIONS); },
             toggleTheme() {
                 setSettings((s) => ({ ...s, theme: s.theme === 'dark' ? 'light' : 'dark' }));
             },
@@ -209,7 +303,7 @@ export function StoreProvider({ children }) {
             removeFromCart(productId) { setCart((c) => c.filter((i) => i.productId !== productId)); },
             clearCart() { setCart([]); },
         };
-    }, [users, products, orders, settings, cart, session, myOrderIds]);
+    }, [users, products, orders, settings, cart, session, myOrderIds, permissions]);
 
     return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }

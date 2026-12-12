@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 export function Modal({ title, onClose, children, footer, size = '' }) {
     return (
@@ -148,6 +148,7 @@ export function Stars({ rating }) {
 // Real product photo with graceful fallback to the emoji placeholder.
 export function ProductImage({ product, className = 'product-photo', emojiClassName = 'product-emoji' }) {
     const [failed, setFailed] = useState(false);
+    useEffect(() => { setFailed(false); }, [product?.image]);
     if (!product?.image || failed) {
         return <span className={emojiClassName} aria-hidden='true'>{product?.emoji || '📦'}</span>;
     }
@@ -159,5 +160,115 @@ export function ProductImage({ product, className = 'product-photo', emojiClassN
             loading='lazy'
             onError={() => setFailed(true)}
         />
+    );
+}
+
+// Read an image file, downscale to max 900px on the long edge and encode
+// as a JPEG data URL so uploads stay small enough for localStorage.
+export function fileToDataUrl(file, maxEdge = 900, quality = 0.82) {
+    return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+            URL.revokeObjectURL(url);
+            const scale = Math.min(1, maxEdge / Math.max(img.naturalWidth, img.naturalHeight));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+            canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff'; // JPEG has no transparency
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not read that image file.')); };
+        img.src = url;
+    });
+}
+
+// Upload (not link): drag-and-drop or click to browse, with preview and
+// remove/replace. value is a data URL or an existing image URL.
+export function ImageUpload({ value, onChange, label = 'Image', hint }) {
+    const inputRef = useRef(null);
+    const [dragging, setDragging] = useState(false);
+    const [error, setError] = useState('');
+    const [warning, setWarning] = useState('');
+    const [busy, setBusy] = useState(false);
+
+    const handleFile = async (file) => {
+        setError(''); setWarning('');
+        if (!file) return;
+        if (!file.type.startsWith('image/')) {
+            setError('Please choose an image file (JPG, PNG, WebP…).');
+            return;
+        }
+        if (file.size > 15 * 1024 * 1024) {
+            setError('That image is over 15 MB — please choose a smaller file.');
+            return;
+        }
+        if (file.size > 4 * 1024 * 1024) {
+            setWarning('Large file — it will be resized automatically before saving.');
+        }
+        setBusy(true);
+        try {
+            onChange(await fileToDataUrl(file));
+        } catch (err) {
+            setError(err.message);
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const pick = () => inputRef.current?.click();
+
+    return (
+        <div>
+            <label className='form-label'>{label}</label>
+            <div
+                className={`image-upload ${dragging ? 'dragging' : ''}`}
+                role='button' tabIndex='0'
+                aria-label={`Upload ${label.toLowerCase()}`}
+                onClick={pick}
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } }}
+                onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+                onDragLeave={() => setDragging(false)}
+                onDrop={(e) => { e.preventDefault(); setDragging(false); handleFile(e.dataTransfer.files?.[0]); }}
+            >
+                {value ? (
+                    <img src={value} alt={`${label} preview`} className='image-upload-preview' />
+                ) : (
+                    <div className='image-upload-empty'>
+                        <i className='bi bi-cloud-arrow-up fs-2'></i>
+                        <div>{busy ? 'Processing image…' : 'Drag & drop an image here, or click to browse'}</div>
+                        <small className='text-secondary'>{hint || 'JPG or PNG — resized automatically'}</small>
+                    </div>
+                )}
+                {busy && value && <div className='image-upload-busy'>Processing…</div>}
+            </div>
+            <input
+                ref={inputRef} type='file' accept='image/*' className='d-none'
+                onChange={(e) => { handleFile(e.target.files?.[0]); e.target.value = ''; }}
+            />
+            {value && (
+                <div className='d-flex gap-2 mt-2'>
+                    <button type='button' className='btn btn-sm btn-outline-primary' onClick={pick}>
+                        <i className='bi bi-arrow-repeat me-1'></i>Replace
+                    </button>
+                    <button type='button' className='btn btn-sm btn-outline-danger'
+                        onClick={() => { onChange(''); setError(''); setWarning(''); }}>
+                        <i className='bi bi-trash me-1'></i>Remove
+                    </button>
+                </div>
+            )}
+            {warning && <div className='text-warning small mt-1'>{warning}</div>}
+            {error && <div className='text-danger small mt-1'>{error}</div>}
+        </div>
+    );
+}
+
+// *word* in a headline renders in italic accent, like the original hero.
+export function renderHeadline(text) {
+    return (text || '').split(/\*([^*]+)\*/g).map((part, i) =>
+        i % 2 === 1 ? <em key={i}>{part}</em> : <React.Fragment key={i}>{part}</React.Fragment>
     );
 }

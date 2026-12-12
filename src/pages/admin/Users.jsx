@@ -12,9 +12,12 @@ export default function Users() {
     const { users, addUser, updateUser, deleteUser, can } = useStore();
     const [searchParams] = useSearchParams();
     const [search, setSearch] = useState(searchParams.get('q') || '');
-    const [roleFilter, setRoleFilter] = useState('All');
+    const [roleFilter, setRoleFilter] = useState(searchParams.get('role') || 'All');
     // Arriving from global search / notifications pre-filters the table.
-    useEffect(() => { setSearch(searchParams.get('q') || ''); }, [searchParams]);
+    useEffect(() => {
+        setSearch(searchParams.get('q') || '');
+        if (searchParams.get('role')) setRoleFilter(searchParams.get('role'));
+    }, [searchParams]);
     const [sortKey, setSortKey] = useState('joined');
     const [sortDir, setSortDir] = useState(-1);
     const [page, setPage] = useState(1);
@@ -23,6 +26,7 @@ export default function Users() {
     const [formError, setFormError] = useState('');
     const [deleting, setDeleting] = useState(null);
 
+    const canCreate = can('users.create');
     const canEdit = can('users.edit');
     const canDelete = can('users.delete');
 
@@ -86,7 +90,7 @@ export default function Users() {
                     <button className='btn btn-outline-secondary' onClick={exportCsv}>
                         <i className='bi bi-download me-1'></i>CSV
                     </button>
-                    {canEdit && (
+                    {canCreate && (
                         <button className='btn btn-primary' onClick={() => openForm(null)}>
                             <i className='bi bi-plus-lg me-1'></i>Add User
                         </button>

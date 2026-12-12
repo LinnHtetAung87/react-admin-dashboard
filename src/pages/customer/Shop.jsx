@@ -2,9 +2,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { useStore, money } from '../../store';
-import { Stars, ProductImage } from '../../components/ui';
+import { Stars, ProductImage, renderHeadline } from '../../components/ui';
 
-const HERO_IMAGE = 'https://images.unsplash.com/photo-1547996160-81dfa63595aa?auto=format&fit=crop&w=1400&q=80';
 
 export default function Shop() {
     const { products, addToCart, settings } = useStore();
@@ -52,45 +51,53 @@ export default function Shop() {
         return <span className='stock-note'>In Stock</span>;
     };
 
+    const searchBox = (
+        <div className='input-group input-group-lg hero-search' style={{ maxWidth: '28rem' }}>
+            <span className='input-group-text'><i className='bi bi-search'></i></span>
+            <input
+                className='form-control' placeholder='Search the collection…'
+                value={search} onChange={(e) => setSearch(e.target.value)}
+                aria-label='Search products'
+            />
+        </div>
+    );
+
     return (
         <>
+            {settings.showHero !== false && (
             <section className='hero-section'>
                 <div className='container'>
                     <div className='row align-items-center g-5'>
                         <div className='col-lg-6'>
-                            <div className='lux-eyebrow mb-3'>{settings.storeName} · Collection</div>
-                            <h1 className='hero-title'>The Art of <em>Everyday</em> Luxury</h1>
+                            <div className='lux-eyebrow mb-3'>{settings.heroEyebrow || `${settings.storeName} · Collection`}</div>
+                            <h1 className='hero-title'>{renderHeadline(settings.heroHeadline || 'The Art of *Everyday* Luxury')}</h1>
                             <hr className='lux-rule lux-rule-start' />
-                            <p className='hero-lede mb-4'>
-                                Discover a curated collection of fine technology —
-                                considered design, honest prices, delivered with care across the UK.
-                            </p>
-                            <div className='input-group input-group-lg hero-search' style={{ maxWidth: '28rem' }}>
-                                <span className='input-group-text'><i className='bi bi-search'></i></span>
-                                <input
-                                    className='form-control' placeholder='Search the collection…'
-                                    value={search} onChange={(e) => setSearch(e.target.value)}
-                                    aria-label='Search products'
-                                />
-                            </div>
+                            <p className='hero-lede mb-4'>{settings.heroSub}</p>
+                            {searchBox}
                         </div>
-                        <div className='col-lg-6'>
-                            <div className='hero-image-wrap'>
-                                <img src={HERO_IMAGE} alt='Luxury timepiece' className='hero-image' />
+                        {settings.heroImage && (
+                            <div className='col-lg-6'>
+                                <div className='hero-image-wrap'>
+                                    <img src={settings.heroImage} alt={settings.storeName} className='hero-image' />
+                                </div>
                             </div>
-                        </div>
+                        )}
                     </div>
                 </div>
             </section>
+            )}
 
-            <div className='container pb-4' id='collection'>
+            <div className={`container pb-4 ${settings.showHero === false ? 'pt-5' : ''}`} id='collection'>
                 <div className='text-center mb-4'>
                     <div className='lux-eyebrow mb-2'>Curated For You</div>
                     <h2 className='lux-heading display-6 mb-0'>The Collection</h2>
                     <hr className='lux-rule' />
                 </div>
 
+                {settings.showHero === false && <div className='d-flex justify-content-center mb-4'>{searchBox}</div>}
+
                 <div className='d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 pb-3 border-bottom'>
+                    {settings.showCategories !== false ? (
                     <div role='group' aria-label='Filter by category'>
                         {categories.map((c) => (
                             <button
@@ -102,6 +109,7 @@ export default function Shop() {
                             </button>
                         ))}
                     </div>
+                    ) : <span></span>}
                     <select className='form-select w-auto' value={sort} onChange={(e) => setSort(e.target.value)} aria-label='Sort products'>
                         <option value='featured'>Featured</option>
                         <option value='price-asc'>Price: Low to High</option>
@@ -113,7 +121,7 @@ export default function Shop() {
 
                 <div className='row g-4'>
                     {filtered.map((p) => (
-                        <div className='col-6 col-md-4 col-lg-3' key={p.id}>
+                        <div className={`col-6 col-md-4 ${Number(settings.productsPerRow) === 3 ? 'col-lg-4' : 'col-lg-3'}`} key={p.id}>
                             <div className='product-card h-100 d-flex flex-column'>
                                 <Link to={`/product/${p.id}`} className='product-media' aria-label={`View ${p.name}`}>
                                     <ProductImage product={p} />

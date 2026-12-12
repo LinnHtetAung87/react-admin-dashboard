@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { toast } from 'react-toastify';
+import { Link } from 'react-router-dom';
 import { useStore } from '../../store';
 import { RoleBadge } from '../../components/ui';
 
@@ -123,6 +124,11 @@ export default function Settings() {
                                         </label>
                                     </div>
                                     <button type='submit' className='btn btn-primary'>Save Storefront Settings</button>
+                                    <div className='mt-3 small text-secondary'>
+                                        Looking for colours, hero, fonts and layout?{' '}
+                                        <Link to='/admin/design'>Open Frontend Design</Link>
+                                        {' · '}Role permissions live in <Link to='/admin/roles'>Roles</Link> (Admin only).
+                                    </div>
                                 </fieldset>
                             </form>
                         </div>

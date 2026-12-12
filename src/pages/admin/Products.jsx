@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { useStore, money } from '../../store';
-import { Modal, ConfirmModal, Stars, ProductImage } from '../../components/ui';
+import { Modal, ConfirmModal, Stars, ProductImage, ImageUpload } from '../../components/ui';
 
 const emptyForm = { name: '', category: 'Audio', price: '', stock: '', rating: 4.5, emoji: '📦', image: '', description: '', visible: true };
 
@@ -18,7 +18,10 @@ export default function Products() {
     const [formError, setFormError] = useState('');
     const [deleting, setDeleting] = useState(null);
 
+    const canCreate = can('products.create');
     const canEdit = can('products.edit');
+    const canDelete = can('products.delete');
+    const canVisibility = can('products.visibility');
     const categories = useMemo(() => ['All', ...new Set(products.map((p) => p.category))], [products]);
 
     const filtered = products.filter((p) =>
@@ -59,7 +62,7 @@ export default function Products() {
         <>
             <div className='d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3'>
                 <h4 className='mb-0'>Products</h4>
-                {canEdit && (
+                {canCreate && (
                     <button className='btn btn-primary' onClick={() => openForm(null)}>
                         <i className='bi bi-plus-lg me-1'></i>Add Product
                     </button>
@@ -106,21 +109,25 @@ export default function Products() {
                                             <div className='form-check form-switch mb-0'>
                                                 <input
                                                     className='form-check-input' type='checkbox'
-                                                    checked={p.visible} disabled={!canEdit}
+                                                    checked={p.visible} disabled={!canVisibility}
                                                     onChange={() => toggleVisible(p)}
                                                     aria-label={`Toggle ${p.name} on storefront`}
                                                 />
                                             </div>
                                         </td>
                                         <td className='text-end'>
-                                            {canEdit ? (
+                                            {(canEdit || canDelete) ? (
                                                 <>
-                                                    <button className='btn btn-sm btn-outline-primary me-1' onClick={() => openForm(p)} aria-label='Edit'>
-                                                        <i className='bi bi-pencil'></i>
-                                                    </button>
-                                                    <button className='btn btn-sm btn-outline-danger' onClick={() => setDeleting(p)} aria-label='Delete'>
-                                                        <i className='bi bi-trash'></i>
-                                                    </button>
+                                                    {canEdit && (
+                                                        <button className='btn btn-sm btn-outline-primary me-1' onClick={() => openForm(p)} aria-label='Edit'>
+                                                            <i className='bi bi-pencil'></i>
+                                                        </button>
+                                                    )}
+                                                    {canDelete && (
+                                                        <button className='btn btn-sm btn-outline-danger' onClick={() => setDeleting(p)} aria-label='Delete'>
+                                                            <i className='bi bi-trash'></i>
+                                                        </button>
+                                                    )}
                                                 </>
                                             ) : <span className='text-secondary small'>View only</span>}
                                         </td>
@@ -174,14 +181,12 @@ export default function Products() {
                             </div>
                         </div>
                         <div className='mb-3'>
-                            <label className='form-label'>Image URL</label>
-                            <input className='form-control' value={form.image || ''} placeholder='https://images.unsplash.com/…'
-                                onChange={(e) => setForm({ ...form, image: e.target.value })} />
-                            {form.image
-                                ? <img src={form.image} alt='Product preview' className='image-preview mt-2'
-                                    onError={(e) => { e.currentTarget.style.display = 'none'; }}
-                                    onLoad={(e) => { e.currentTarget.style.display = 'block'; }} />
-                                : <small className='text-secondary'>Leave blank to use the emoji placeholder.</small>}
+                            <ImageUpload
+                                label='Product image'
+                                value={form.image || ''}
+                                onChange={(image) => setForm((f) => ({ ...f, image }))}
+                                hint='Upload a photo — leave empty to use the emoji placeholder'
+                            />
                         </div>
                         <div className='mb-3'>
                             <label className='form-label'>Description</label>
@@ -190,7 +195,7 @@ export default function Products() {
                         </div>
                         <div className='form-check form-switch mb-3'>
                             <input className='form-check-input' type='checkbox' id='visibleSwitch'
-                                checked={form.visible}
+                                checked={form.visible} disabled={!canVisibility}
                                 onChange={(e) => setForm({ ...form, visible: e.target.checked })} />
                             <label className='form-check-label' htmlFor='visibleSwitch'>Visible on storefront</label>
                         </div>

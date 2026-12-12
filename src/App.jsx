@@ -10,6 +10,8 @@ import Orders from './pages/admin/Orders';
 import Customers from './pages/admin/Customers';
 import Analytics from './pages/admin/Analytics';
 import Settings from './pages/admin/Settings';
+import Roles from './pages/admin/Roles';
+import Design from './pages/admin/Design';
 import StorefrontLayout from './pages/customer/StorefrontLayout';
 import Shop from './pages/customer/Shop';
 import ProductDetail from './pages/customer/ProductDetail';
@@ -43,6 +45,8 @@ export default function App() {
                 <Route path='customers' element={<Customers />} />
                 <Route path='analytics' element={<Analytics />} />
                 <Route path='settings' element={<Settings />} />
+                <Route path='roles' element={<Roles />} />
+                <Route path='design' element={<Design />} />
             </Route>
             <Route path='*' element={<Navigate to='/' replace />} />
         </Routes>

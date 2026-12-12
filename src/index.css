@@ -451,3 +451,57 @@ hr { border-color: var(--lux-line); opacity: 1; }
     }
     .invoice-print .text-end { text-align: right; }
 }
+
+/* ---------- Image upload (drag & drop) ---------- */
+.image-upload {
+    position: relative; border: 1px dashed var(--lux-gold);
+    background: var(--lux-ivory); cursor: pointer; overflow: hidden;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.image-upload:hover, .image-upload.dragging { background: rgba(169, 138, 86, 0.1); }
+.image-upload:focus-visible { outline: 2px solid var(--lux-gold); outline-offset: 2px; }
+.image-upload-empty {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 0.4rem; text-align: center; padding: 2rem 1rem; color: var(--lux-muted);
+}
+.image-upload-empty .bi { color: var(--lux-gold-dark); }
+.image-upload-preview { width: 100%; max-height: 220px; object-fit: cover; display: block; }
+.image-upload-busy {
+    position: absolute; inset: auto 0 0 0; text-align: center; padding: 0.4rem;
+    background: rgba(20, 20, 20, 0.65); color: #f2ede3; font-size: 0.8rem;
+    text-transform: uppercase; letter-spacing: 0.16em;
+}
+
+/* ---------- Roles permission matrix ---------- */
+.permission-table .permission-group-row td {
+    text-transform: uppercase; letter-spacing: 0.2em; font-size: 0.66rem;
+    font-weight: 500; color: var(--lux-gold-dark); background: rgba(169, 138, 86, 0.07);
+    padding-top: 0.9rem; padding-bottom: 0.5rem;
+}
+.permission-table .form-check-input { width: 2.4em; height: 1.25em; cursor: pointer; }
+.permission-table .form-check-input:disabled { cursor: not-allowed; }
+
+/* ---------- Design page preview ---------- */
+.design-color-input { width: 52px; flex: 0 0 auto; padding: 0.2rem; height: 44px; cursor: pointer; }
+.design-preview-sticky { position: sticky; top: 84px; }
+.design-preview {
+    border: 1px solid var(--lux-line); color: #141414; overflow: hidden;
+    box-shadow: 0 18px 40px rgba(20, 20, 20, 0.1);
+}
+.design-preview-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.9rem 1.1rem; border-bottom: 1px solid var(--lux-line); font-size: 0.95rem;
+}
+.design-preview-script {
+    font-family: var(--lux-script); font-size: 2rem; text-align: center;
+    padding: 0.8rem 1rem 0.2rem; line-height: 1.15;
+}
+.design-preview-hero { padding: 1.2rem 1.4rem; }
+.design-preview-title { font-size: 2rem; }
+.design-preview-hero-img {
+    width: 100%; height: 180px; object-fit: cover; display: block; margin-top: 1rem;
+    border: 1px solid var(--lux-line);
+}
+.design-preview-cats { padding: 0.6rem 1.4rem; border-top: 1px solid var(--lux-line); }
+.design-preview-card { max-width: 240px; margin: 1rem auto 1.4rem; padding: 0 1rem; }
+.design-preview-footer { background: #141414; color: #cfc8b8; }

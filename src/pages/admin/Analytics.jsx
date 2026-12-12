@@ -3,7 +3,7 @@ import { useStore, money } from '../../store';
 import { BarChart, DonutChart } from '../../components/ui';
 
 export default function Analytics() {
-    const { orders, products } = useStore();
+    const { orders, products, can } = useStore();
 
     const monthly = useMemo(() => {
         const months = [];
@@ -48,6 +48,15 @@ export default function Analytics() {
 
     const totalRevenue = orders.filter((o) => o.status === 'Delivered').reduce((s, o) => s + o.total, 0);
     const avgOrder = orders.length ? orders.reduce((s, o) => s + o.total, 0) / orders.length : 0;
+
+    if (!can('analytics.view')) {
+        return (
+            <>
+                <h4 className='mb-3'>Analytics</h4>
+                <div className='alert alert-secondary'>Your role does not have permission to view analytics. Ask an Admin to update it in Roles.</div>
+            </>
+        );
+    }
 
     return (
         <>

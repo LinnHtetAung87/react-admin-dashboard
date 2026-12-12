@@ -7,15 +7,17 @@ import { RoleBadge, StatusBadge } from '../../components/ui';
 const menu = [
     { to: '/admin', icon: 'bi-speedometer2', label: 'Dashboard', end: true },
     { to: '/admin/users', icon: 'bi-people', label: 'Users' },
-    { to: '/admin/customers', icon: 'bi-people-fill', label: 'Customers' },
+    { to: '/admin/customers', icon: 'bi-people-fill', label: 'Customers', perm: 'customers.view' },
     { to: '/admin/products', icon: 'bi-box-seam', label: 'Products' },
-    { to: '/admin/orders', icon: 'bi-cart3', label: 'Orders' },
-    { to: '/admin/analytics', icon: 'bi-graph-up', label: 'Analytics' },
+    { to: '/admin/orders', icon: 'bi-cart3', label: 'Orders', perm: 'orders.view' },
+    { to: '/admin/analytics', icon: 'bi-graph-up', label: 'Analytics', perm: 'analytics.view' },
+    { to: '/admin/design', icon: 'bi-palette', label: 'Design', perm: 'settings.design' },
+    { to: '/admin/roles', icon: 'bi-shield-lock', label: 'Roles', adminOnly: true },
     { to: '/admin/settings', icon: 'bi-gear', label: 'Settings' },
 ];
 
 export default function AdminLayout() {
-    const { session, logout, settings, toggleTheme, orders, products, users } = useStore();
+    const { session, logout, settings, toggleTheme, orders, products, users, can } = useStore();
     const navigate = useNavigate();
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [openPanel, setOpenPanel] = useState(null); // 'search' | 'notif' | 'profile'
@@ -66,7 +68,9 @@ export default function AdminLayout() {
                 </Link>
                 <hr className='text-secondary' />
                 <ul className='nav nav-pills flex-column mb-auto'>
-                    {menu.map((item) => (
+                    {menu
+                        .filter((item) => (!item.perm || can(item.perm)) && (!item.adminOnly || session.role === 'Admin'))
+                        .map((item) => (
                         <li className='nav-item' key={item.to}>
                             <NavLink
                                 to={item.to}

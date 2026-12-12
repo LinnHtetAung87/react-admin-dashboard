@@ -39,7 +39,7 @@ export default function StorefrontLayout() {
 
     return (
         <div className='d-flex flex-column min-vh-100'>
-            {settings.announcement && !settings.maintenance && (
+            {settings.announcementOn !== false && settings.announcement && !settings.maintenance && (
                 <div className='announcement-bar'>{settings.announcement}</div>
             )}
             <nav className='navbar navbar-expand lux-header px-3 px-md-5 sticky-top'>
@@ -74,7 +74,7 @@ export default function StorefrontLayout() {
                     <button className='lux-menu-close' onClick={() => setMenuOpen(false)} aria-label='Close menu'>
                         <i className='bi bi-x-lg'></i>
                     </button>
-                    <span className='lux-script-brand'>{settings.storeName}</span>
+                    <span className='lux-script-brand'>{settings.logoText || settings.storeName}</span>
                 </div>
                 <nav className='lux-menu-nav' aria-label='Main menu'>
                     {menuItems.map((item) => (
@@ -120,8 +120,7 @@ export default function StorefrontLayout() {
                         <div className='col-md-5'>
                             <div className='lux-brand mb-3'>{settings.storeName}</div>
                             <p className='mb-0' style={{ maxWidth: '22rem' }}>
-                                Objects of desire, crafted for the modern connoisseur.
-                                Quality tech, honest prices, fast UK delivery.
+                                {settings.footerText || 'Objects of desire, crafted for the modern connoisseur. Quality tech, honest prices, fast UK delivery.'}
                             </p>
                         </div>
                         <div className='col-6 col-md-2'>

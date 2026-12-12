@@ -11,7 +11,7 @@ const SORTS = [
 ];
 
 export default function Customers() {
-    const { orders } = useStore();
+    const { orders, can } = useStore();
     const [search, setSearch] = useState('');
     const [sortKey, setSortKey] = useState('spent');
     const [sortDir, setSortDir] = useState(-1);
@@ -80,6 +80,15 @@ export default function Customers() {
     const sortIcon = (key) => (sortKey === key
         ? <i className={`bi ${sortDir === 1 ? 'bi-caret-up-fill' : 'bi-caret-down-fill'} ms-1`}></i>
         : null);
+
+    if (!can('customers.view')) {
+        return (
+            <>
+                <h4 className='mb-3'>Customers</h4>
+                <div className='alert alert-secondary'>Your role does not have permission to view customers. Ask an Admin to update it in Roles.</div>
+            </>
+        );
+    }
 
     return (
         <>

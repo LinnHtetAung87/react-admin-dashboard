@@ -12,7 +12,9 @@ export default function Orders() {
     const [search, setSearch] = useState(searchParams.get('q') || '');
     const [filter, setFilter] = useState('All');
     const [viewing, setViewing] = useState(null);
+    const canView = can('orders.view');
     const canChangeStatus = can('orders.status');
+    const canExport = can('orders.export');
 
     useEffect(() => {
         setSearch(searchParams.get('q') || '');
@@ -43,13 +45,24 @@ export default function Orders() {
         toast.info('Orders exported to CSV.');
     };
 
+    if (!canView) {
+        return (
+            <>
+                <h4 className='mb-3'>Orders</h4>
+                <div className='alert alert-secondary'>Your role does not have permission to view orders. Ask an Admin to update it in Roles.</div>
+            </>
+        );
+    }
+
     return (
         <>
             <div className='d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3'>
                 <h4 className='mb-0'>Orders</h4>
-                <button className='btn btn-outline-secondary' onClick={exportCsv}>
-                    <i className='bi bi-download me-1'></i>CSV
-                </button>
+                {canExport && (
+                    <button className='btn btn-outline-secondary' onClick={exportCsv}>
+                        <i className='bi bi-download me-1'></i>CSV
+                    </button>
+                )}
             </div>
 
             <div className='d-flex flex-wrap gap-2 mb-3'>
