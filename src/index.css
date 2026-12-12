@@ -559,3 +559,9 @@ hr { border-color: var(--lux-line); opacity: 1; }
 .promo-banner-preview .promo-banner-body { font-size: 0.9rem; }
 .promo-banner-preview .promo-banner-full-image { min-height: 160px; max-height: 240px; }
 .design-preview-card { padding-bottom: 1rem; }
+
+/* Header logo in script (logo text from Admin → Design) */
+.navbar-brand.lux-script-brand {
+    font-size: 1.9rem; font-weight: 400;
+    text-transform: none; letter-spacing: 0; line-height: 1;
+}

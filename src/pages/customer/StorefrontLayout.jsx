@@ -69,7 +69,7 @@ export default function StorefrontLayout() {
                 >
                     <i className='bi bi-list'></i>
                 </button>
-                <Link to='/' className='navbar-brand lux-brand'>{settings.storeName}</Link>
+                <Link to='/' className='navbar-brand lux-brand lux-script-brand'>{settings.logoText || settings.storeName}</Link>
                 <div className='navbar-nav ms-auto align-items-center'>
                     <NavLink to='/shop' className='nav-link d-none d-md-block'>Collection</NavLink>
                     <NavLink to='/my-orders' className='nav-link d-none d-md-block'>My Orders</NavLink>

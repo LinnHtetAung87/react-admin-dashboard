@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { toast } from 'react-toastify';
 
 const StoreContext = createContext(null);
 export const useStore = () => useContext(StoreContext);
@@ -248,7 +249,13 @@ export function StoreProvider({ children }) {
     // Uploaded images live in localStorage as data URLs — guard the quota.
     const persist = (key, value) => {
         try { localStorage.setItem(key, JSON.stringify(value)); }
-        catch (err) { console.warn(`Could not persist ${key} (storage full?)`, err); }
+        catch (err) {
+            console.warn(`Could not persist ${key} (storage full?)`, err);
+            if (!persist.warned) {
+                persist.warned = true;
+                toast.error('Browser storage is full — the last change could not be saved. Try a smaller image.');
+            }
+        }
     };
     useEffect(() => { persist('rad_users', users); }, [users]);
     useEffect(() => { persist('rad_products', products); }, [products]);

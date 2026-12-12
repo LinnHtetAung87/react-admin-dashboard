@@ -69,14 +69,19 @@ export default function Design() {
             : seedSettings.banners.map((b) => ({ ...b })),
     }));
 
-    const set = (key, value) => setForm((f) => ({ ...f, [key]: value }));
-    const updateBanner = (id, key, value) => setForm((f) => ({
-        ...f,
-        banners: f.banners.map((b) => (b.id === id ? { ...b, [key]: value } : b)),
-    }));
-    const addBanner = () => setForm((f) => ({
-        ...f,
-        banners: [...f.banners, {
+    // Apply every change live to the storefront (no separate Save step).
+    const applyForm = (next) => {
+        setForm(next);
+        updateSettings({ ...next, productsPerRow: Number(next.productsPerRow) });
+    };
+    const set = (key, value) => applyForm({ ...form, [key]: value });
+    const updateBanner = (id, key, value) => applyForm({
+        ...form,
+        banners: form.banners.map((b) => (b.id === id ? { ...b, [key]: value } : b)),
+    });
+    const addBanner = () => applyForm({
+        ...form,
+        banners: [...form.banners, {
             id: Date.now(),
             type: 'text',
             title: 'A New Announcement',
@@ -89,15 +94,15 @@ export default function Design() {
             position: 'below-hero',
             visible: true,
         }],
-    }));
-    const deleteBanner = (id) => setForm((f) => ({ ...f, banners: f.banners.filter((b) => b.id !== id) }));
-    const moveBanner = (index, direction) => setForm((f) => {
-        const banners = [...f.banners];
-        const target = index + direction;
-        if (target < 0 || target >= banners.length) return f;
-        [banners[index], banners[target]] = [banners[target], banners[index]];
-        return { ...f, banners };
     });
+    const deleteBanner = (id) => applyForm({ ...form, banners: form.banners.filter((b) => b.id !== id) });
+    const moveBanner = (index, direction) => {
+        const banners = [...form.banners];
+        const target = index + direction;
+        if (target < 0 || target >= banners.length) return;
+        [banners[index], banners[target]] = [banners[target], banners[index]];
+        applyForm({ ...form, banners });
+    };
     const previewProduct = useMemo(
         () => products.find((p) => p.visible) || products[0],
         [products]
@@ -107,13 +112,12 @@ export default function Design() {
 
     const save = (e) => {
         e.preventDefault();
-        updateSettings({ ...form, productsPerRow: Number(form.productsPerRow) });
-        toast.success('Design saved — live on the customer site now.');
+        toast.success('Design is live on the customer site.');
     };
 
     const resetDefaults = () => {
-        setForm((f) => ({
-            ...f,
+        applyForm({
+            ...form,
             logoText: '', announcementOn: true, heroEyebrow: '',
             heroHeadline: seedSettings.heroHeadline, heroSub: seedSettings.heroSub,
             heroImage: seedSettings.heroImage, showHero: true,
@@ -125,8 +129,8 @@ export default function Design() {
             announcementTextColor: seedSettings.announcementTextColor,
             buttonColor: seedSettings.buttonColor, cardBg: seedSettings.cardBg,
             heroAlign: 'left', showMenuCategories: true,
-        }));
-        toast.info('Design defaults restored in the form — press Save to apply.');
+        });
+        toast.info('Design defaults restored and applied live.');
     };
 
     const serif = { fontFamily: `'${form.displayFont}', Georgia, serif` };
@@ -146,7 +150,7 @@ export default function Design() {
             </div>
             <p className='text-secondary'>
                 Control how the customer site looks. The preview updates as you edit;
-                press <strong>Save Design</strong> to publish. Colours and font also carry into dark mode
+                changes apply <strong>live</strong> on the customer site as you edit. Colours and font also carry into dark mode
                 (the background colour applies in light mode).
             </p>
 
@@ -342,7 +346,7 @@ export default function Design() {
                                 </div>
                                 <p className='text-secondary small'>
                                     Announce with text only, an uploaded image only, or image + text together.
-                                    Use ↑ ↓ to reorder. Changes publish when you press Save Design.
+                                    Use ↑ ↓ to reorder. Changes apply live on the customer site.
                                 </p>
                                 {form.banners.length === 0 && (
                                     <div className='alert alert-secondary mb-0'>No promo banners yet. Add one to announce a collection or offer.</div>
@@ -442,7 +446,7 @@ export default function Design() {
                         </div>
 
                         <button type='submit' className='btn btn-primary btn-lg w-100 mb-4'>
-                            <i className='bi bi-check-lg me-1'></i>Save Design
+                            <i className='bi bi-check-lg me-1'></i>Done — Changes Are Live
                         </button>
                     </div>
 
