@@ -17,7 +17,7 @@ const menu = [
 ];
 
 export default function AdminLayout() {
-    const { session, logout, settings, toggleTheme, orders, products, users, can } = useStore();
+    const { session, logout, settings, toggleTheme, orders, products, users, can, sync } = useStore();
     const navigate = useNavigate();
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [openPanel, setOpenPanel] = useState(null); // 'search' | 'notif' | 'profile'
@@ -165,6 +165,32 @@ export default function AdminLayout() {
                     </div>
 
                     <div className='ms-auto d-flex align-items-center gap-2'>
+                        <Link
+                            to='/admin/settings'
+                            className='btn btn-outline-secondary d-flex align-items-center gap-1 text-decoration-none'
+                            title={
+                                sync.status === 'synced' ? 'Server sync: synced (Neon)'
+                                    : sync.status === 'syncing' || sync.status === 'checking' ? 'Server sync: working…'
+                                        : sync.status === 'error' ? `Server sync error: ${sync.message || 'using local data'}`
+                                            : sync.status === 'disabled' ? 'Server sync: off in this browser'
+                                                : 'Server sync: local only (no database configured)'
+                            }
+                            aria-label='Server sync status — open Settings'
+                        >
+                            {sync.status === 'syncing' || sync.status === 'checking' ? (
+                                <span className='spinner-border spinner-border-sm' role='status'></span>
+                            ) : (
+                                <i className={`bi ${sync.status === 'synced' ? 'bi-cloud-check text-success'
+                                    : sync.status === 'error' ? 'bi-cloud-slash text-danger'
+                                        : 'bi-cloud-slash text-secondary'}`}></i>
+                            )}
+                            <span className='d-none d-xl-inline small'>
+                                {sync.status === 'synced' ? 'Synced'
+                                    : sync.status === 'syncing' || sync.status === 'checking' ? 'Syncing'
+                                        : sync.status === 'error' ? 'Sync error'
+                                            : sync.status === 'disabled' ? 'Sync off' : 'Local only'}
+                            </span>
+                        </Link>
                         <button className='btn btn-outline-secondary' onClick={toggleTheme} aria-label='Toggle theme'>
                             <i className={`bi ${settings.theme === 'dark' ? 'bi-sun' : 'bi-moon'}`}></i>
                         </button>

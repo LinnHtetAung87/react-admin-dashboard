@@ -3,10 +3,26 @@ import { toast } from 'react-toastify';
 import { Link } from 'react-router-dom';
 import { useStore } from '../../store';
 import { RoleBadge } from '../../components/ui';
+import { loadSyncToken, saveSyncToken } from '../../serverSync';
+
+const SYNC_STATUS = {
+    checking: { badge: 'bg-secondary', icon: 'bi-arrow-repeat', label: 'Checking server…' },
+    local: { badge: 'bg-secondary', icon: 'bi-cloud-slash', label: 'Local only (this browser)' },
+    synced: { badge: 'bg-success', icon: 'bi-cloud-check', label: 'Synced with server' },
+    syncing: { badge: 'bg-info text-dark', icon: 'bi-arrow-repeat', label: 'Syncing…' },
+    error: { badge: 'bg-danger', icon: 'bi-cloud-slash', label: 'Sync error — using local data' },
+    disabled: { badge: 'bg-warning text-dark', icon: 'bi-pause-circle', label: 'Sync turned off in this browser' },
+};
 
 export default function Settings() {
-    const { session, updateProfile, settings, updateSettings, can } = useStore();
+    const {
+        session, updateProfile, settings, updateSettings, can,
+        sync, setSyncEnabled, syncNow,
+    } = useStore();
     const canEditSite = can('settings.site');
+    const [syncToken, setSyncToken] = useState(loadSyncToken);
+    const [syncBusy, setSyncBusy] = useState(false);
+    const syncMeta = SYNC_STATUS[sync.status] || SYNC_STATUS.checking;
 
     const [profile, setProfile] = useState({ name: session.name, email: session.email });
     const [site, setSite] = useState({
@@ -21,6 +37,11 @@ export default function Settings() {
         e.preventDefault();
         updateProfile(profile.name, profile.email);
         toast.success('Profile updated.');
+    };
+
+    const handleSyncNow = async () => {
+        setSyncBusy(true);
+        try { await syncNow(); } finally { setSyncBusy(false); }
     };
 
     const saveSite = (e) => {
@@ -131,6 +152,92 @@ export default function Settings() {
                                     </div>
                                 </fieldset>
                             </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div className='col-12'>
+                    <div className='card border-0 shadow-sm'>
+                        <div className='card-body'>
+                            <h6 className='card-title mb-3'>
+                                <i className='bi bi-database me-2'></i>Server Sync (Neon)
+                                <span className={`badge ${syncMeta.badge} ms-2`}>
+                                    <i className={`bi ${syncMeta.icon} me-1`}></i>{syncMeta.label}
+                                </span>
+                                {!canEditSite && <span className='badge bg-secondary ms-2'>Admin only</span>}
+                            </h6>
+                            <p className='small text-secondary mb-3'>
+                                Optional. When a <code>DATABASE_URL</code> (Neon Postgres) is set on the
+                                server, products, orders, storefront settings/design, users and role
+                                permissions are shared across browsers: the server copy loads on visit
+                                and changes here are pushed back automatically. Without it — or with
+                                sync off — everything stays in this browser's local storage and the
+                                demo accounts keep working offline. Customer accounts, carts and
+                                sessions are never synced.
+                                {sync.configured === false && sync.enabled && (
+                                    <> The server currently reports no database configured, so this
+                                    browser is local-only.</>
+                                )}
+                                {sync.lastSyncedAt && (
+                                    <> Last synced {new Date(sync.lastSyncedAt).toLocaleString()}.</>
+                                )}
+                                {sync.status === 'error' && sync.message && (
+                                    <> <span className='text-danger'>{sync.message}.</span></>
+                                )}
+                            </p>
+                            <div className='d-flex flex-wrap align-items-center gap-3'>
+                                <div className='form-check form-switch mb-0'>
+                                    <input
+                                        className='form-check-input' type='checkbox' id='syncSwitch'
+                                        checked={sync.enabled}
+                                        disabled={!canEditSite}
+                                        onChange={(e) => {
+                                            setSyncEnabled(e.target.checked);
+                                            toast.info(e.target.checked
+                                                ? 'Server sync on — loading the server copy if one exists.'
+                                                : 'Server sync off — this browser is local-only now.');
+                                        }}
+                                    />
+                                    <label className='form-check-label' htmlFor='syncSwitch'>
+                                        Sync with server <span className='text-secondary'>(this browser)</span>
+                                    </label>
+                                </div>
+                                <button
+                                    type='button' className='btn btn-outline-primary btn-sm'
+                                    disabled={!sync.enabled || syncBusy || sync.status === 'syncing' || sync.status === 'checking'}
+                                    onClick={handleSyncNow}
+                                >
+                                    <i className='bi bi-arrow-repeat me-1'></i>
+                                    {sync.configured === true ? 'Sync now' : 'Re-check server'}
+                                </button>
+                            </div>
+                            <div className='row g-2 align-items-end mt-2'>
+                                <div className='col-md-6'>
+                                    <label className='form-label small mb-1' htmlFor='syncToken'>
+                                        Write token <span className='text-secondary'>(only if STORE_WRITE_TOKEN is set on the server)</span>
+                                    </label>
+                                    <input
+                                        id='syncToken' type='password' className='form-control form-control-sm'
+                                        value={syncToken} disabled={!canEditSite}
+                                        placeholder='Leave empty if not set on the server'
+                                        onChange={(e) => setSyncToken(e.target.value)}
+                                    />
+                                </div>
+                                <div className='col-md-6'>
+                                    <button
+                                        type='button' className='btn btn-outline-secondary btn-sm'
+                                        disabled={!canEditSite}
+                                        onClick={() => {
+                                            saveSyncToken(syncToken.trim());
+                                            toast.success(syncToken.trim()
+                                                ? 'Write token saved in this browser.'
+                                                : 'Write token cleared.');
+                                        }}
+                                    >
+                                        Save token
+                                    </button>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

@@ -1,5 +1,8 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
+import {
+    SYNC_DEBOUNCE_MS, fetchServerState, loadSyncEnabled, pushServerState, saveSyncEnabled,
+} from './serverSync';
 
 const StoreContext = createContext(null);
 export const useStore = () => useContext(StoreContext);
@@ -171,13 +174,17 @@ export const DEFAULT_PERMISSIONS = {
 };
 
 // Stored matrix merged over defaults, so new permissions gain sane values.
-function loadPermissions() {
-    const stored = load('rad_permissions', null);
+// Used for both localStorage and server-synced permissions.
+function mergePermissions(stored) {
     const merge = (role) => ({
         ...DEFAULT_PERMISSIONS[role],
         ...(stored && typeof stored[role] === 'object' ? stored[role] : {}),
     });
     return { Manager: merge('Manager'), Staff: merge('Staff') };
+}
+
+function loadPermissions() {
+    return mergePermissions(load('rad_permissions', null));
 }
 
 const shade = (hex, f) => {
@@ -202,9 +209,7 @@ function load(key, fallback) {
 // Merge the seed photo and the rich seed description into stored products
 // that are missing them (matched by id), preserving prices, stock,
 // visibility, admin-edited descriptions, orders, users, settings and cart.
-function loadProducts() {
-    const stored = load('rad_products', null);
-    if (!Array.isArray(stored)) return seedProducts;
+function migrateProducts(stored) {
     const seedById = new Map(seedProducts.map((p) => [p.id, p]));
     return stored.map((p) => {
         const seed = seedById.get(p.id);
@@ -217,10 +222,19 @@ function loadProducts() {
     });
 }
 
+function loadProducts() {
+    const stored = load('rad_products', null);
+    return Array.isArray(stored) ? migrateProducts(stored) : seedProducts;
+}
+
 // Migration: older stored settings predate delivery options — fill defaults.
-function loadSettings() {
-    const stored = load('rad_settings', null);
+// Also applied to server-synced settings.
+function mergeSettings(stored) {
     return stored && typeof stored === 'object' ? { ...seedSettings, ...stored } : seedSettings;
+}
+
+function loadSettings() {
+    return mergeSettings(load('rad_settings', null));
 }
 
 function loadCustomers() {
@@ -268,6 +282,190 @@ export function StoreProvider({ children }) {
     useEffect(() => { persist('rad_customers', customers); }, [customers]);
     useEffect(() => { persist('rad_customer_session', customerSession); }, [customerSession]);
 
+    // --- Optional Neon server sync (api/store.js + src/serverSync.js) ---
+    // localStorage stays the working copy and the offline fallback. When
+    // the server reports configured:true, its copy wins on load and local
+    // changes are pushed back debounced. When it reports configured:false
+    // (no DATABASE_URL) or is unreachable, nothing changes: demo
+    // accounts/roles and every feature keep working exactly as before.
+    // Synced: products, orders, settings, users, permissions.
+    // Not synced: customers (password hashes), cart, sessions, my orders.
+    const [syncEnabled, setSyncEnabledState] = useState(loadSyncEnabled);
+    const [sync, setSync] = useState({ status: 'checking', configured: null, lastSyncedAt: null, message: '' });
+    const [syncReload, setSyncReload] = useState(0);
+    const syncHydratedRef = useRef(false); // initial server load finished
+    const syncConfiguredRef = useRef(null); // null = unknown / unreachable
+    const lastSyncedJsonRef = useRef(null); // snapshot known to match server
+    const pushTimerRef = useRef(null);
+    const pushInFlightRef = useRef(false);
+    const pushPendingRef = useRef(false);
+
+    // Theme is a per-browser preference, so it is stripped from the shared
+    // settings on push and preserved locally when remote settings apply.
+    const buildSnapshot = useCallback(() => {
+        const { theme, ...sharedSettings } = settings;
+        return { products, orders, content: { settings: sharedSettings, users, permissions } };
+    }, [products, orders, settings, users, permissions]);
+    const buildSnapshotRef = useRef(buildSnapshot);
+    buildSnapshotRef.current = buildSnapshot;
+
+    const schedulePushRef = useRef(() => {});
+    const pushNow = useCallback(async ({ keepalive = false } = {}) => {
+        if (!syncHydratedRef.current || syncConfiguredRef.current !== true) return false;
+        if (pushInFlightRef.current) { pushPendingRef.current = true; return false; }
+        const snapshot = buildSnapshotRef.current();
+        const json = JSON.stringify(snapshot);
+        if (json === lastSyncedJsonRef.current) {
+            setSync((s) => (s.status === 'synced' ? s : { ...s, status: 'synced', message: '' }));
+            return true;
+        }
+        // keepalive bodies are capped (~64 KB); a bigger final push is
+        // skipped rather than failing — the next visit re-syncs on change.
+        if (keepalive && json.length > 60000) return false;
+        pushInFlightRef.current = true;
+        setSync((s) => ({ ...s, status: 'syncing', message: '' }));
+        try {
+            const result = await pushServerState(snapshot, { keepalive });
+            if (!result.configured) {
+                syncConfiguredRef.current = false;
+                setSync({ status: 'local', configured: false, lastSyncedAt: null, message: '' });
+                return false;
+            }
+            lastSyncedJsonRef.current = json;
+            setSync({
+                status: 'synced', configured: true,
+                lastSyncedAt: result.updatedAt || new Date().toISOString(), message: '',
+            });
+            return true;
+        } catch (err) {
+            setSync((s) => ({ ...s, status: 'error', configured: true, message: err.message || 'Server sync failed' }));
+            return false;
+        } finally {
+            pushInFlightRef.current = false;
+            if (pushPendingRef.current) {
+                pushPendingRef.current = false;
+                schedulePushRef.current(0);
+            }
+        }
+    }, []);
+
+    const schedulePush = useCallback((delay = SYNC_DEBOUNCE_MS) => {
+        if (pushTimerRef.current) clearTimeout(pushTimerRef.current);
+        pushTimerRef.current = setTimeout(() => { pushTimerRef.current = null; pushNow(); }, delay);
+    }, [pushNow]);
+    schedulePushRef.current = schedulePush;
+
+    // Push local changes, debounced. The JSON comparison in pushNow makes
+    // this a no-op for changes that came from the server (no echo loop)
+    // and for theme-only changes.
+    useEffect(() => {
+        if (!syncEnabled || !syncHydratedRef.current || syncConfiguredRef.current !== true) return;
+        schedulePush();
+    }, [products, orders, settings, users, permissions, syncEnabled, schedulePush]);
+
+    // Initial load (and reload when sync is toggled on / Sync now retries).
+    useEffect(() => {
+        if (!syncEnabled) {
+            setSync((s) => ({ ...s, status: 'disabled', message: '' }));
+            return undefined;
+        }
+        let cancelled = false;
+        syncHydratedRef.current = false;
+        setSync((s) => ({ ...s, status: 'checking', message: '' }));
+        (async () => {
+            try {
+                const remote = await fetchServerState();
+                if (cancelled) return;
+                if (!remote.configured) {
+                    syncConfiguredRef.current = false;
+                    syncHydratedRef.current = true;
+                    setSync({ status: 'local', configured: false, lastSyncedAt: null, message: '' });
+                    return;
+                }
+                syncConfiguredRef.current = true;
+                // Server wins for slices it has; missing slices keep the
+                // local values and are bootstrapped by the push below.
+                const local = buildSnapshotRef.current();
+                const { theme: _remoteTheme, ...sharedSettings } = mergeSettings(remote.content?.settings);
+                const merged = {
+                    products: Array.isArray(remote.products) ? migrateProducts(remote.products) : local.products,
+                    orders: Array.isArray(remote.orders) ? remote.orders : local.orders,
+                    content: {
+                        settings: remote.content?.settings ? sharedSettings : local.content.settings,
+                        users: Array.isArray(remote.content?.users) ? remote.content.users : local.content.users,
+                        permissions: remote.content?.permissions
+                            ? mergePermissions(remote.content.permissions)
+                            : local.content.permissions,
+                    },
+                };
+                const serverComplete = Array.isArray(remote.products) && Array.isArray(remote.orders)
+                    && Boolean(remote.content?.settings) && Array.isArray(remote.content?.users)
+                    && Boolean(remote.content?.permissions);
+                if (Array.isArray(remote.products)) setProducts(merged.products);
+                if (Array.isArray(remote.orders)) setOrders(merged.orders);
+                if (remote.content?.settings) {
+                    setSettings((s) => ({ ...merged.content.settings, theme: s.theme }));
+                }
+                if (Array.isArray(remote.content?.users)) setUsers(merged.content.users);
+                if (remote.content?.permissions) setPermissions(merged.content.permissions);
+                syncHydratedRef.current = true;
+                if (serverComplete) {
+                    lastSyncedJsonRef.current = JSON.stringify(merged);
+                    setSync({
+                        status: 'synced', configured: true,
+                        lastSyncedAt: remote.updatedAt || null, message: '',
+                    });
+                } else {
+                    lastSyncedJsonRef.current = null;
+                    setSync({ status: 'syncing', configured: true, lastSyncedAt: null, message: '' });
+                    schedulePushRef.current(0);
+                }
+            } catch (err) {
+                if (cancelled) return;
+                // Unreachable/erroring server: stay on localStorage and do
+                // not push (configured unknown). Sync now retries the load.
+                syncConfiguredRef.current = null;
+                syncHydratedRef.current = true;
+                setSync({
+                    status: 'error', configured: null, lastSyncedAt: null,
+                    message: err.message || 'Could not reach the server',
+                });
+            }
+        })();
+        return () => { cancelled = true; };
+    }, [syncEnabled, syncReload]);
+
+    // Flush a pending debounced push when the page is hidden/closed.
+    useEffect(() => {
+        if (!syncEnabled) return undefined;
+        const flush = () => { pushNow({ keepalive: true }); };
+        window.addEventListener('pagehide', flush);
+        return () => window.removeEventListener('pagehide', flush);
+    }, [syncEnabled, pushNow]);
+
+    const setSyncEnabled = useCallback((enabled) => {
+        saveSyncEnabled(enabled);
+        if (!enabled) {
+            if (pushTimerRef.current) clearTimeout(pushTimerRef.current);
+            pushTimerRef.current = null;
+            syncHydratedRef.current = false; // block pushes while disabled
+        }
+        setSyncEnabledState(enabled);
+    }, []);
+
+    const syncNow = useCallback(async () => {
+        if (!syncEnabled) return;
+        if (syncConfiguredRef.current === true && syncHydratedRef.current) {
+            if (pushTimerRef.current) clearTimeout(pushTimerRef.current);
+            pushTimerRef.current = null;
+            await pushNow();
+        } else {
+            // Local-only or error state: re-check the server (e.g. after
+            // DATABASE_URL was added and the site redeployed).
+            setSyncReload((n) => n + 1);
+        }
+    }, [syncEnabled, pushNow]);
+
     useEffect(() => {
         const root = document.documentElement;
         root.setAttribute('data-bs-theme', settings.theme);
@@ -313,6 +511,10 @@ export function StoreProvider({ children }) {
         return {
             users, products, orders, settings, cart, session, myOrderIds, can, permissions,
             customers, customerSession, currentCustomer,
+            // Server sync: { enabled, status, configured, lastSyncedAt, message }
+            // status: checking | local | synced | syncing | error | disabled
+            sync: { ...sync, enabled: syncEnabled },
+            setSyncEnabled, syncNow,
             login(email, password) {
                 const account = DEMO_ACCOUNTS.find(
                     (a) => a.email.toLowerCase() === email.trim().toLowerCase() && a.password === password
@@ -434,7 +636,8 @@ export function StoreProvider({ children }) {
             removeFromCart(productId) { setCart((c) => c.filter((i) => i.productId !== productId)); },
             clearCart() { setCart([]); },
         };
-    }, [users, products, orders, settings, cart, session, myOrderIds, permissions, customers, customerSession]);
+    }, [users, products, orders, settings, cart, session, myOrderIds, permissions, customers, customerSession,
+        sync, syncEnabled, setSyncEnabled, syncNow]);
 
     return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
