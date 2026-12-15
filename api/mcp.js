@@ -1,5 +1,6 @@
 // MCP server (public, read-only) for Linn Tech Store. Store data lives in
-// browser localStorage, so tools expose public store info only — never
+// browser localStorage, optionally synced to Neon via api/store.js when
+// DATABASE_URL is set; tools expose public store info only — never
 // passwords (demo emails are already shown on the login page).
 function send(res, body) {
   res.statusCode = 200;
@@ -23,6 +24,8 @@ const TOOLS = [
   { name: 'get_demo_accounts', description: 'Demo account emails and roles only (shown on login page). No passwords.', inputSchema: noArgs },
   { name: 'get_pages', description: 'Route/page list for the storefront and admin (from src/App.jsx).', inputSchema: noArgs },
   { name: 'get_tech_stack', description: 'Tech stack: framework, routing, styling, build tool, hosting and data storage.', inputSchema: noArgs },
+  { name: 'get_roles_permissions', description: 'The 15 admin permissions and default Manager/Staff access (Admin always has all; matrix editable in Admin Roles).', inputSchema: noArgs },
+  { name: 'get_shopping_guide', description: 'How shopping and admin work: customer flow and admin entry points.', inputSchema: noArgs },
 ];
 function callTool(name) {
   switch (name) {
@@ -30,7 +33,7 @@ function callTool(name) {
       return {
         storeName: 'Linn Tech Store',
         type: 'Luxury e-commerce storefront + role-based admin dashboard (React/Vite)',
-        dataStorage: 'Browser localStorage only (per-browser, no backend database)',
+        dataStorage: 'Browser localStorage, optionally synced to Neon Postgres via api/store.js when DATABASE_URL is set',
         demoAccounts: DEMO_ACCOUNTS,
       };
     case 'get_features':
@@ -45,7 +48,7 @@ function callTool(name) {
       ] };
     case 'get_health':
       return { ok: true, service: 'linn-tech-store-mcp', time: new Date().toISOString(),
-        note: 'Static app; live store data is in each visitor browser localStorage.' };
+        note: 'Static app; live store data is in each visitor browser localStorage, optionally synced to Neon via api/store.js.' };
     case 'get_demo_accounts':
       return { demoAccounts: DEMO_ACCOUNTS,
         note: 'Demo emails/roles are shown on the login page; passwords are never returned.' };
@@ -78,8 +81,40 @@ function callTool(name) {
         routing: 'react-router-dom 6.8',
         styling: ['Bootstrap 5.3 + Bootstrap Icons', 'Tailwind CSS 3.2', 'AOS animations'],
         libraries: ['axios 1.3', 'react-toastify 9.1'],
-        hosting: 'Vercel (static frontend + serverless function api/mcp.js)',
-        dataStorage: 'Browser localStorage only (per-browser, no backend database)',
+        hosting: 'Vercel (static frontend + serverless functions api/mcp.js, api/store.js)',
+        dataStorage: 'Browser localStorage, optionally synced to Neon Postgres via api/store.js when DATABASE_URL is set',
+      };
+    case 'get_roles_permissions':
+      return {
+        note: 'Defaults from src/store.jsx; an Admin can edit the Manager/Staff matrix in /admin/roles. Admin always has every permission and cannot be changed.',
+        permissions: [
+          'products.create', 'products.edit', 'products.delete', 'products.visibility',
+          'users.create', 'users.edit', 'users.delete',
+          'orders.view', 'orders.status', 'orders.export',
+          'customers.view', 'analytics.view',
+          'settings.site', 'settings.design', 'roles.manage',
+        ],
+        defaults: {
+          Admin: 'all 15 permissions (fixed)',
+          Manager: 'all except users.delete, settings.site, settings.design, roles.manage',
+          Staff: ['orders.view', 'orders.status', 'customers.view', 'analytics.view'],
+          Customer: 'storefront only (shop, cart, checkout, my orders, account); no admin access',
+        },
+      };
+    case 'get_shopping_guide':
+      return {
+        customer: [
+          'Browse/search/filter/sort products at /shop, open /product/:id for details',
+          'Add items to /cart, then place the order at /checkout',
+          'Track orders at /my-orders; manage profile/password at /account',
+          'Register or log in at /account/register and /account/login',
+        ],
+        admin: [
+          'Log in at /login (Admin/Manager/Staff demo accounts are on the login page)',
+          'Dashboard /admin; products /admin/products; orders /admin/orders',
+          'Customers /admin/customers; analytics /admin/analytics',
+          'Storefront settings /admin/settings; design editor /admin/design; roles /admin/roles',
+        ],
       };
     default: throw { code: -32601, message: 'Unknown tool: ' + name };
   }
